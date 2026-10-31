@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tony Tony Shop - Catálogo</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #F8E3EC;
+            --container-bg: #FFFFFF;
+            --blue: #88D3EB;
+            --pink: #F38CB5;
+            --black: #000000;
+            --border-radius: 20px;
+            --border-width: 3px;
+        }
+
+        body {
+            margin: 0;
+            padding: 2rem;
+            background-color: black;
+            font-family: 'Space Grotesk', sans-serif;
+            color: var(--black);
+        }
+
+        h1, h2, h3, p { margin: 0; }
+
+        /* NUEVO CONTENEDOR: Agrupa el logo y la barra */
+        .header-container {
+            max-width: 1240px;
+            margin: 0 auto 1.5rem auto;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        /* Contenedor del icono */
+        .nav-logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .nav-logo img {
+            height: 40px;
+            width: auto;
+            object-fit: contain;
+            display: block;
+        }
+
+        /* Barra de navegación superior */
+        .navbar {
+            background-color: var(--black);
+            border-radius: 50px;
+            border-width: 1px;
+            border-style: solid;
+            border-color: white;
+            display: flex;
+            flex-grow: 1;
+            justify-content: space-evenly;
+            align-items: center;
+            color: #fff;
+        }
+
+        .nav-link {
+            padding: 0.5rem 3rem;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+
+        .nav-link.active {
+            background-color: #fff;
+            color: var(--black);
+        }
+
+        .nav-link-inactive {
+            color: #aaa;
+            padding: 0.5rem 3rem;
+        }
+
+        /* Contenedor principal blanco */
+        .main-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-image: url('Media/Assets/fondogrande.png');
+            background-repeat: repeat;
+            background-size: 800px;
+            border: var(--border-width) solid var(--black);
+            border-radius: 32px;
+            padding: 20px;
+        }
+
+        /* Sistema de Grid de 6 Columnas */
+        .bento-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            grid-auto-rows: 200px;
+            gap: 16px;
+        }
+
+        /* Estilo base de las tarjetas */
+        .card {
+            border: var(--border-width) solid var(--black);
+            border-radius: var(--border-radius);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            padding: 1rem;
+            box-shadow: 4px 4px 0px var(--black);
+            background-color: #fff;
+        }
+
+        .bg-blue { background-color: var(--blue); }
+        .bg-pink { background-color: var(--pink); }
+        
+        .span-1x1 { grid-column: span 1; grid-row: span 1; }
+        .span-2x1 { grid-column: span 2; grid-row: span 1; }
+        .span-2x2 { grid-column: span 2; grid-row: span 2; }
+
+        .tag {
+            background: var(--black);
+            color: #fff;
+            padding: 0.2rem 0.6rem;
+            border-radius: 50px;
+            font-size: 0.7rem;
+            font-weight: 900;
+            width: fit-content;
+            text-transform: uppercase;
+            margin-bottom: 0.5rem;
+        }
+
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 900;
+            line-height: 1.1;
+            margin-bottom: 0.5rem;
+        }
+
+        .card-title.large {
+            font-size: 1.5rem;
+        }
+
+        /* --- ESTILOS DEL CARRUSEL (Reemplaza a placeholder-box) --- */
+        .carousel-container {
+            position: relative;
+            flex-grow: 1;
+            width: 100%;
+            margin-top: 0.5rem;
+            border-radius: 12px;
+            border-width: 2px;
+            border-style: solid;
+            border-color: var(--black);
+            overflow: hidden;
+            background-color: rgba(0,0,0,0.05); /* Fondo sutil por si la imagen tarda en cargar */
+        }
+
+        .carousel-track {
+            display: flex;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.5s ease-in-out;
+        }
+
+        .carousel-slide {
+            min-width: 100%;
+            height: 100%;
+            display: flex;
+        }
+
+        .carousel-slide img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 12px;
+        }
+
+        /* Indicadores de navegación (Dots) */
+        .carousel-dots {
+            position: absolute;
+            bottom: 10px;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            z-index: 10;
+        }
+
+        .dot {
+            width: 10px;
+            height: 10px;
+            background-color: rgba(255, 255, 255, 0.5);
+            border-radius: 50%;
+            cursor: pointer;
+            transition: background-color 0.3s ease, transform 0.2s;
+        }
+
+        .dot.active {
+            background-color: #ffffff;
+            transform: scale(1.2);
+        }
+
+        /* Tarjeta VISITANOS */
+        .card.visitanos {
+            padding: 0;
+            background-color: var(--blue);
+        }
+        
+        .visitanos-header {
+            background-color: var(--black);
+            color: #fff;
+            padding: 1.5rem;
+            font-size: 2rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            border-bottom: var(--border-width) solid var(--black);
+        }
+
+        .visitanos-content {
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            height: 100%;
+        }
+
+        .btn-black {
+            background-color: var(--black);
+            color: #fff;
+            padding: 0.6rem 1.2rem;
+            border-radius: 50px;
+            font-weight: 900;
+            text-decoration: none;
+            width: fit-content;
+            margin-top: 1rem;
+            display: inline-block;
+        }
+
+        /* Redes Sociales */
+        .card.socials {
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .socials-wrapper {
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            gap: 20px;
+        }
+
+        .social-icons-container {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+        }
+
+        .social-btn {
+            background-color: #fff;
+            border: var(--border-width) solid var(--black);
+            border-radius: 24px;
+            width: 80px;
+            height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 4px 4px 0px var(--black);
+            color: var(--black);
+            text-decoration: none;
+            transition: transform 0.1s ease, box-shadow 0.1s ease;
+        }
+        
+        .social-btn:active {
+            transform: translate(4px, 4px);
+            box-shadow: 0px 0px 0px var(--black);
+        }
+
+        .social-btn img.custom-icon {
+            width: 60px; 
+            height: 60px;
+            object-fit: contain;
+            display: block;
+        }
+
+        .marquee-container {
+            background-color: var(--black);
+            color: #fff;
+            padding: 0.8rem;
+            font-size: 0.9rem;
+            font-weight: 700;
+            text-align: center;
+            border-radius: 12px;
+            white-space: nowrap;
+            overflow: hidden;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+        }
+        
+        .logo-container img {
+            max-width: 100%;
+            height: auto;
+        }
+
+        /* Responsividad para móviles */
+        @media (max-width: 1024px) {
+            .bento-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+            .span-2x2 { grid-column: span 2; }
+            
+            .header-container { 
+                flex-direction: column; 
+                text-align: center; 
+                gap: 15px; 
+            }
+            .navbar { 
+                flex-direction: column; 
+                gap: 10px; 
+                padding: 10px; 
+                width: 100%;
+                box-sizing: border-box;
+            }
+            .nav-link, .nav-link-inactive { padding: 0.5rem; }
+        }
+
+        @media (max-width: 768px) {
+            .bento-grid {
+                grid-template-columns: repeat(2, 1fr);
+                grid-auto-rows: minmax(180px, auto);
+            }
+            .span-1x1, .span-2x1, .span-2x2 {
+                grid-column: span 2;
+                grid-row: auto;
+            }
+            .main-container { padding: 10px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Encabezado con Icono separado de la Barra -->
+    <header class="header-container">
+        <div class="nav-logo">
+            <img src="Media/Assets/Icon.png" alt="Icono Tony Tony Shop MX">
+        </div>
+        
+        <nav class="navbar">
+            <div class="nav-link active">Inicio</div>
+            <div class="nav-link-inactive">Momazos</div>
+            <div class="nav-link-inactive">Momazos Vol.2</div>
+        </nav>
+    </header>
+
+    <!-- Contenedor Principal Blanco -->
+    <div class="main-container">
+        <main class="bento-grid">
+            
+            <!-- Logo -->
+            <div>
+                <div class="logo-container">
+                    <img src="Media/Assets/logo.png" alt="Logo Tony Tony Shop">
+                </div>
+            </div>
+
+            <!-- Azul 1 -->
+            <div class="card bg-blue span-1x1">
+                <div class="tag">FIGURAS</div>
+                <div class="card-title">FUNKO<br>POP!</div>
+                <div class="carousel-container">
+                    <div class="carousel-track">
+                        <div class="carousel-slide"><img src="Media/Products/Feature/1.jpg" alt="Funko 1"></div>
+                        <div class="carousel-slide"><img src="Media/Products/Feature/2.jpg" alt="Funko 2"></div>
+                        <div class="carousel-slide"><img src="Media/Products/Feature/3.jpg" alt="Funko 3"></div>
+                    </div>
+                    <div class="carousel-dots">
+                        <span class="dot active"></span><span class="dot"></span><span class="dot"></span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Rosa Grande -->
+            <div class="card bg-pink span-2x2">
+                <div class="tag">FIGURAS</div>
+                <div class="card-title large">FUNKO<br>POP!</div>
+                <div class="carousel-container">
+                    <div class="carousel-track">
+                        <div class="carousel-slide"><img src="Media/Products/Feature/4.jpg" alt="Funko Rosa 1"></div>
+                        <div class="carousel-slide"><img src="Media/Products/Feature/5.jpg" alt="Funko Rosa 2"></div>
+                        <div class="carousel-slide"><img src="Media/Products/Feature/6.jpg" alt="Funko Rosa 3"></div>
+                    </div>
+                    <div class="carousel-dots">
+                        <span class="dot active"></span><span class="dot"></span><span class="dot"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tarjeta Visitanos -->
+            <div class="card visitanos span-2x2">
+                <div class="visitanos-header">VISITANOS!</div>
+                <div class="visitanos-content">
+                    <div>
+                        <p style="font-weight: 700; margin-bottom: 1rem;">En nuestro stand afuera del Metro Hidalgo.</p>
+                        <p style="font-weight: 700;">Pasa a recoger tus pedidos<br> o ver el stock en persona.</p>
+                    </div>
+                    <div>
+                        <h3 style="font-size: 1.4rem; font-weight: 900;">¿NO SABES<br>CÓMO LLEGAR?</h3>
+                        <a href="https://www.tiktok.com/@tonytonyshopmx/video/7690719687021251847" class="btn-black">VER VIDEO</a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Blanco -->
+            <div class="card span-2x1">
+                <div class="tag">FIGURAS</div>
+                <div class="card-title">FUNKO<br>POP!</div>
+                <div class="carousel-container">
+                    <div class="carousel-track">
+                        <div class="carousel-slide"><img src="Media/Products/Feature/7.jpg" alt="Funko 4"></div>
+                        <div class="carousel-slide"><img src="Media/Products/Feature/8.jpg" alt="Funko 5"></div>
+                    </div>
+                    <div class="carousel-dots">
+                        <span class="dot active"></span><span class="dot"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Azul 2 (Fila 3) -->
+            <div class="card bg-blue span-1x1">
+                <div class="tag">FIGURAS</div>
+                <div class="card-title">FUNKO<br>POP!</div>
+                <div class="carousel-container">
+                    <div class="carousel-track">
+                        <div class="carousel-slide"><img src="Media/Products/Feature/9.jpg" alt="Funko 6"></div>
+                        <div class="carousel-slide"><img src="Media/Products/Feature/3.jpg" alt="Funko 7"></div>
+                    </div>
+                    <div class="carousel-dots">
+                        <span class="dot active"></span><span class="dot"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Rosa 1 (Fila 3) -->
+            <div class="card bg-pink span-1x1">
+                <div class="tag">FIGURAS</div>
+                <div class="card-title">FUNKO<br>POP!</div>
+                <div class="carousel-container">
+                    <div class="carousel-track">
+                        <div class="carousel-slide"><img src="Media/Products/Feature/2.jpg" alt="Funko 8"></div>
+                        <div class="carousel-slide"><img src="Media/Products/Feature/1.jpg" alt="Funko 9"></div>
+                    </div>
+                    <div class="carousel-dots">
+                        <span class="dot active"></span><span class="dot"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Blanco Inferior Centro -->
+            <div class="card span-2x1">
+                <div class="tag">FIGURAS</div>
+                <div class="card-title">FUNKO<br>POP!</div>
+                <div class="carousel-container">
+                    <div class="carousel-track">
+                        <div class="carousel-slide"><img src="Media/Products/Feature/5.jpg" alt="Funko 10"></div>
+                        <div class="carousel-slide"><img src="Media/Products/Feature/6.jpg" alt="Funko 11"></div>
+                    </div>
+                    <div class="carousel-dots">
+                        <span class="dot active"></span><span class="dot"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sección Redes Sociales -->
+            <div class="socials-wrapper span-2x1">
+                <div class="social-icons-container">
+                    <!-- Instagram -->
+                    <a href="https://www.instagram.com/tonytonyshop.mx/" class="social-btn">
+                        <img src="Media/Assets/ig.png" alt="Instagram" class="custom-icon">
+                    </a>
+                    
+                    <!-- Facebook -->
+                    <a href="https://www.facebook.com/profile.php?id=61555859487593" class="social-btn">
+                        <img src="Media/Assets/fb.png" alt="Facebook" class="custom-icon">
+                    </a>
+                    
+                    <!-- TikTok -->
+                    <a href="https://www.tiktok.com/@tonytonyshopmx" class="social-btn">
+                        <img src="Media/Assets/tt.png" alt="TikTok" class="custom-icon">
+                    </a>
+                </div>
+
+                <!-- Cinta de texto -->
+                <div class="marquee-container">
+                    MANTENTE EN CONTACTO • SÍGUENOS EN REDES
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- Script del Carrusel -->
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const carousels = document.querySelectorAll('.carousel-container');
+
+            carousels.forEach(carousel => {
+                const track = carousel.querySelector('.carousel-track');
+                const dots = carousel.querySelectorAll('.dot');
+                let slideIndex = 0;
+                let slideInterval;
+
+                function updateCarousel() {
+                    track.style.transform = `translateX(-${slideIndex * 100}%)`;
+                    dots.forEach(dot => dot.classList.remove('active'));
+                    if(dots[slideIndex]) {
+                        dots[slideIndex].classList.add('active');
+                    }
+                }
+
+                function nextSlide() {
+                    slideIndex++;
+                    if (slideIndex >= dots.length) {
+                        slideIndex = 0;
+                    }
+                    updateCarousel();
+                }
+
+                function startInterval() {
+                    // 3000ms = 3 segundos por imagen
+                    slideInterval = setInterval(nextSlide, 3000);
+                }
+
+                function resetInterval() {
+                    clearInterval(slideInterval);
+                    startInterval();
+                }
+
+                dots.forEach((dot, index) => {
+                    dot.addEventListener('click', () => {
+                        slideIndex = index;
+                        updateCarousel();
+                        resetInterval();
+                    });
+                });
+
+                startInterval();
+            });
+        });
+    </script>
+</body>
+</html>
