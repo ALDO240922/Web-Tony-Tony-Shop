@@ -1,8 +1,44 @@
 <!DOCTYPE html>
 <html lang="es-MX">
-<head>
+<style>
+  html, body {
+    max-width: 100%;
+    overflow-x: hidden;
+    -webkit-text-size-adjust: 100%;
+  }
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+  /* Evita que las tarjetas y el buscador se salgan por la derecha */
+  main, section, .card, .product-card, .search-wrap, .toolbar, header {
+    max-width: 100% !important;
+    min-width: 0 !important;
+  }
+  /* Permite scroll horizontal limpio en los chips de categorías y socios */
+  .chips, .filter-row, .pills {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    max-width: 100%;
+    gap: 8px;
+    padding-bottom: 4px;
+  }
+  /* Header más compacto en móvil */
+  @media (max-width: 480px) {
+    header {
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .brand-title {
+      white-space: nowrap;
+      font-size: 15px;
+    }
+  }
+</style>
+  <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="TTS POS" />
