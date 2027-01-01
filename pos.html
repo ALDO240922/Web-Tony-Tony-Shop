@@ -769,3 +769,2726 @@
     }
   </style>
 </head>
+<body>
+  <div class="toast-stack" id="toastStack"></div>
+
+  <div class="shell">
+    <!-- ==================== PANTALLA DE ACCESO / PIN ==================== -->
+    <div id="loginScreen" class="login-wrap">
+      <div class="login-card">
+        <div class="brand-hero">
+          <div class="logo-badge">
+            <img src="Media/Assets/Icon.png" alt="TT" onerror="this.style.display='none'; this.parentElement.textContent='TT';" />
+          </div>
+          <div>
+            <h1 class="login-title">Tony Tony Shop · POS</h1>
+            <p class="login-sub">Conectado en vivo a Google Sheets</p>
+          </div>
+        </div>
+
+        <div id="loginAlert" class="alert-box alert-danger hidden"></div>
+
+        <div class="field">
+          <label>¿Quién cobra hoy?</label>
+          <div class="cashier-pills" id="loginCashierPills">
+            <button type="button" class="pill-choice" data-owner="Aldo">Aldo</button>
+            <button type="button" class="pill-choice" data-owner="Alonso">Alonso</button>
+            <button type="button" class="pill-choice" data-owner="Luis">Luis</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="loginPin">PIN de acceso</label>
+          <div class="pin-row">
+            <input id="loginPin" class="input" type="password" inputmode="numeric" autocomplete="current-password" placeholder="Ingresa tu PIN" />
+            <button type="button" class="btn btn-icon" id="togglePinBtn" title="Mostrar/Ocultar">👁</button>
+          </div>
+        </div>
+
+        <div id="apiUrlBlock" class="field">
+          <label for="loginApiUrl">URL de Apps Script (/exec)</label>
+          <input id="loginApiUrl" class="input" type="url" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off" />
+        </div>
+        <button type="button" class="link-btn hidden" id="toggleApiUrlBtn">Cambiar URL de API (/exec)</button>
+
+        <label class="checkbox-row">
+          <input type="checkbox" id="rememberPinChk" />
+          <span>Recordar PIN en este dispositivo</span>
+        </label>
+
+        <button type="button" class="btn btn-black" id="loginBtn" style="padding:12px 16px; font-size:15px;">
+          Entrar y sincronizar
+        </button>
+
+        <div class="alert-box alert-info" style="font-size:12px;">
+          Este archivo no contiene productos, costos ni ventas guardados. Todos los datos se descargan solo después de validar tu PIN con Google Sheets.
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== APP PRINCIPAL ==================== -->
+    <div id="appShell" class="hidden" style="display:flex; flex-direction:column; gap:12px; flex:1;">
+      <header class="topbar">
+        <div class="topbar-row">
+          <div class="brand-mini">
+            <div class="logo-badge">
+              <img src="Media/Assets/Icon.png" alt="TT" onerror="this.style.display='none'; this.parentElement.textContent='TT';" />
+            </div>
+            <div class="brand-name">Tony Tony Shop · POS</div>
+          </div>
+          <div class="top-actions">
+            <span id="connPill" class="status-pill"><span class="dot"></span><span id="connText">EN LÍNEA</span></span>
+            <select id="headerCashier" class="select" style="width:auto; padding:6px 10px; font-size:13px; border-radius:999px;" title="Cajero activo"></select>
+            <button type="button" class="btn btn-icon" id="quickSyncBtn" title="Sincronizar ahora" style="width:34px;height:34px;font-size:15px;">↻</button>
+            <button type="button" class="btn btn-icon" id="lockBtn" title="Bloquear POS" style="width:34px;height:34px;font-size:14px;">🔒</button>
+          </div>
+        </div>
+
+        <nav class="nav-bar" role="tablist">
+          <button type="button" class="nav-tab active" data-tab="ventas">Ventas</button>
+          <button type="button" class="nav-tab" data-tab="historial">Historial</button>
+          <button type="button" class="nav-tab" data-tab="inventario">Inventario</button>
+          <button type="button" class="nav-tab" data-tab="corte">Corte</button>
+          <button type="button" class="nav-tab" data-tab="sync">Sync</button>
+        </nav>
+      </header>
+
+      <div id="offlineBanner" class="alert-box alert-warn hidden" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span id="offlineBannerText">Sin conexión — trabajando con caché local.</span>
+        <button type="button" class="btn btn-sm btn-black" id="bannerRetryBtn">Reintentar</button>
+      </div>
+
+      <!-- ===== TAB: VENTAS ===== -->
+      <section id="tab-ventas" class="tab-view">
+        <div class="pos-grid">
+          <div>
+            <div class="card filters-card">
+              <div class="search-row">
+                <input id="posSearch" class="input" type="search" placeholder="Buscar producto, franquicia o SKU + Enter..." autocomplete="off" />
+                <button type="button" class="btn btn-yellow" id="customSaleBtn">+ Rápida</button>
+              </div>
+              <div class="chip-strip" id="catChips"></div>
+              <div class="chip-strip" id="ownerChips"></div>
+            </div>
+
+            <div class="products-grid" id="productsGrid"></div>
+            <div class="mobile-cart-spacer"></div>
+          </div>
+
+          <aside class="card cart-panel" id="desktopCartPanel">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <h2 style="margin:0;font-size:18px;">Carrito <span id="cartCountBadge" class="badge badge-yellow">0</span></h2>
+              <button type="button" class="btn btn-sm" id="clearCartBtn">Vaciar</button>
+            </div>
+            <div class="cart-items" id="desktopCartItems"></div>
+            <div class="cart-total-box">
+              <div class="field">
+                <input id="cartNote" class="input" type="text" placeholder="Nota del ticket (opcional)..." style="padding:8px 10px;font-size:13.5px;" />
+              </div>
+              <div class="total-line">
+                <span>Total</span>
+                <span class="total-amount" id="desktopCartTotal">$0.00</span>
+              </div>
+              <button type="button" class="btn btn-green" id="desktopCheckoutBtn" style="width:100%;padding:12px;font-size:15px;">Cobrar (F12)</button>
+            </div>
+          </aside>
+        </div>
+
+        <div class="mobile-cart-bar" id="mobileCartBar">
+          <div>
+            <div style="font-size:11px;opacity:0.8;font-weight:700;" id="mobileCartCount">0 artículos</div>
+            <div style="font-size:19px;font-weight:700;" id="mobileCartTotal">$0.00</div>
+          </div>
+          <button type="button" class="btn btn-green" id="openMobileCartBtn">Ver carrito</button>
+        </div>
+      </section>
+
+      <!-- ===== TAB: HISTORIAL ===== -->
+      <section id="tab-historial" class="tab-view hidden" style="display:flex;flex-direction:column;gap:12px;">
+        <div class="card" style="display:flex;flex-direction:column;gap:10px;">
+          <div class="form-grid form-grid-2">
+            <div class="field">
+              <label for="histDate">Fecha</label>
+              <input id="histDate" class="input" type="date" />
+            </div>
+            <div class="field">
+              <label for="histSearch">Buscar folio, producto o receptor</label>
+              <input id="histSearch" class="input" type="search" placeholder="F-..., SKU, producto, Aldo..." />
+            </div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+            <button type="button" class="btn btn-sm btn-black" id="histTodayBtn">Hoy</button>
+            <button type="button" class="btn btn-sm" id="histAllBtn">Todas las fechas</button>
+            <label class="checkbox-row" style="margin-left:auto;font-size:12.5px;">
+              <input type="checkbox" id="histShowVoided" checked />
+              <span>Mostrar anuladas</span>
+            </label>
+          </div>
+        </div>
+        <div id="historyList" style="display:flex;flex-direction:column;gap:10px;"></div>
+      </section>
+
+      <!-- ===== TAB: INVENTARIO ===== -->
+      <section id="tab-inventario" class="tab-view hidden" style="display:flex;flex-direction:column;gap:12px;">
+        <div class="subtabs">
+          <button type="button" class="btn btn-sm btn-black" data-invsub="catalogo">Catálogo</button>
+          <button type="button" class="btn btn-sm" data-invsub="movimientos">Movimientos (Kardex)</button>
+        </div>
+
+        <div id="invCatalogView" style="display:flex;flex-direction:column;gap:12px;">
+          <div class="kpi-grid" id="invKpis"></div>
+
+          <div class="card" style="display:flex;flex-direction:column;gap:10px;">
+            <div class="search-row">
+              <input id="invSearch" class="input" type="search" placeholder="Buscar SKU, nombre, franquicia..." />
+              <button type="button" class="btn btn-green" id="newProductBtn">+ Nuevo</button>
+            </div>
+            <div class="chip-strip" id="invFilterChips"></div>
+          </div>
+
+          <div class="card table-wrap" id="invTableWrap"></div>
+        </div>
+
+        <div id="invMovView" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
+          <div class="card">
+            <h3 class="sec-title">Registrar movimiento de stock</h3>
+            <div class="form-grid form-grid-2">
+              <div class="field">
+                <label for="movSku">Producto (SKU)</label>
+                <select id="movSku" class="select"></select>
+              </div>
+              <div class="field">
+                <label for="movTipo">Tipo</label>
+                <select id="movTipo" class="select"></select>
+              </div>
+              <div class="field">
+                <label for="movDelta">Cantidad (+ entrada / - salida)</label>
+                <input id="movDelta" class="input" type="number" step="1" placeholder="Ej. 5 o -1" />
+              </div>
+              <div class="field">
+                <label for="movCosto">Costo unit. (opcional)</label>
+                <input id="movCosto" class="input" type="number" step="0.01" min="0" placeholder="En blanco = actual" />
+              </div>
+              <div class="field" style="grid-column:1 / -1;">
+                <label for="movMotivo">Motivo / Nota</label>
+                <input id="movMotivo" class="input" type="text" placeholder="Ej. Pedido ZenMarket, regalo cliente, ajuste conteo..." />
+              </div>
+            </div>
+            <div style="margin-top:10px;display:flex;justify-content:flex-end;">
+              <button type="button" class="btn btn-blue" id="saveMovBtn">Registrar movimiento</button>
+            </div>
+          </div>
+          <div class="card table-wrap">
+            <h3 class="sec-title">Historial de movimientos</h3>
+            <div id="movTableWrap"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== TAB: CORTE ===== -->
+      <section id="tab-corte" class="tab-view hidden" style="display:flex;flex-direction:column;gap:12px;">
+        <div class="card" style="display:flex;flex-direction:column;gap:10px;">
+          <div class="form-grid form-grid-2">
+            <div class="field">
+              <label for="corteStart">Fecha inicio</label>
+              <input id="corteStart" class="input" type="date" />
+            </div>
+            <div class="field">
+              <label for="corteEnd">Fecha fin</label>
+              <input id="corteEnd" class="input" type="date" />
+            </div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+            <button type="button" class="btn btn-sm btn-black" id="corteTodayBtn">Hoy</button>
+            <button type="button" class="btn btn-sm" id="corteSatBtn">Último sábado</button>
+            <button type="button" class="btn btn-sm" id="corteMonthBtn">Este mes</button>
+            <div style="margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-sm btn-blue" id="saveArqueoBtn">Guardar arqueo en Sheets</button>
+              <button type="button" class="btn btn-sm btn-green" id="copyWhatsappBtn">Copiar WhatsApp</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="sec-title">Bloque A — Resumen y validaciones</h3>
+          <div class="kpi-grid" id="corteBloqueA"></div>
+        </div>
+
+        <div class="corte-grid corte-grid-2">
+          <!-- Bloque F PRIMERO para UX natural del conteo de caja -->
+          <div class="card" style="background:#FFF8FC;">
+            <h3 class="sec-title">Bloque F — Conteo físico Caja Stand <span class="badge badge-yellow">Fondo fijo</span></h3>
+            <div class="table-wrap" id="corteBloqueF"></div>
+            <div class="field" style="margin-top:10px;">
+              <label for="corteCashTotal">Efectivo físico contado (TOTAL con fondo)</label>
+              <input id="corteCashTotal" class="input" type="number" step="0.01" min="0" placeholder="Teclea todo el efectivo contado (ej. 1050)" style="background:#FFFDF0;" />
+            </div>
+            <div id="corteCashNote" class="alert-box alert-warn hidden" style="margin-top:8px;"></div>
+          </div>
+
+          <div class="card">
+            <h3 class="sec-title">Bloque B — Arqueo por método de pago</h3>
+            <div class="table-wrap" id="corteBloqueB"></div>
+            <div id="corteCardFeeNote" style="margin-top:8px;font-size:12px;font-weight:600;color:var(--muted);"></div>
+          </div>
+        </div>
+
+        <div class="corte-grid corte-grid-2">
+          <div class="card">
+            <h3 class="sec-title">Bloque C — Desglose por propietario</h3>
+            <div class="table-wrap" id="corteBloqueC"></div>
+            <div id="corteOwnerBars" style="margin-top:12px;"></div>
+          </div>
+
+          <div class="card">
+            <h3 class="sec-title">Bloque D — Liquidación final por socio</h3>
+            <div class="table-wrap" id="corteBloqueD"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="sec-title">Bloque E — Matriz Receptor × Método</h3>
+          <div class="table-wrap" id="corteBloqueE"></div>
+        </div>
+      </section>
+
+      <!-- ===== TAB: SYNC / CONFIG ===== -->
+      <section id="tab-sync" class="tab-view hidden" style="display:flex;flex-direction:column;gap:12px;">
+        <div class="corte-grid corte-grid-2">
+          <div class="card" style="display:flex;flex-direction:column;gap:10px;">
+            <h3 class="sec-title" style="margin:0;">Conexión con Google Sheets</h3>
+            <div class="card-sm" style="font-size:13px;display:flex;flex-direction:column;gap:4px;word-break:break-all;">
+              <div><strong>Hoja:</strong> <span id="syncSheetName">—</span></div>
+              <div><strong>Última sincronización:</strong> <span id="syncLastAt">—</span></div>
+              <div><strong>URL API:</strong> <span id="syncApiUrlView">—</span></div>
+              <div><strong>Zona horaria:</strong> <span id="syncTzView">—</span></div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-blue" id="syncNowBtn">↻ Sincronizar ahora</button>
+              <button type="button" class="btn btn-sm" id="changeUrlBtn">Cambiar URL</button>
+              <button type="button" class="btn btn-sm btn-danger" id="logoutBtn">Cerrar sesión</button>
+            </div>
+          </div>
+
+          <div class="card" style="display:flex;flex-direction:column;gap:10px;">
+            <h3 class="sec-title" style="margin:0;">Parámetros de Config</h3>
+            <div class="form-grid form-grid-2">
+              <div class="field">
+                <label for="cfgComision">Comisión Tarjeta (%)</label>
+                <input id="cfgComision" class="input" type="number" step="0.1" min="0" max="25" />
+              </div>
+              <div class="field">
+                <label for="cfgFondo">Fondo inicial Caja ($)</label>
+                <input id="cfgFondo" class="input" type="number" step="10" min="0" />
+              </div>
+            </div>
+            <button type="button" class="btn btn-green btn-sm" id="saveCfgBtn" style="align-self:flex-start;">Guardar en pestaña Config</button>
+            <div class="table-wrap" id="cfgSplitsTable"></div>
+          </div>
+        </div>
+
+        <div class="card" style="display:flex;flex-direction:column;gap:10px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <h3 class="sec-title" style="margin:0;">Cola offline <span class="badge badge-yellow" id="queueCountBadge">0</span></h3>
+            <button type="button" class="btn btn-sm btn-black" id="flushQueueBtn">Reintentar pendientes</button>
+          </div>
+          <div id="queueList"></div>
+        </div>
+
+        <div class="card" style="display:flex;flex-direction:column;gap:10px;">
+          <h3 class="sec-title" style="margin:0;">Respaldo rápido (CSV UTF-8)</h3>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm" data-export="inventario">Inventario.csv</button>
+            <button type="button" class="btn btn-sm" data-export="ventas">Ventas.csv</button>
+            <button type="button" class="btn btn-sm" data-export="pagos">Pagos.csv</button>
+            <button type="button" class="btn btn-sm" data-export="movimientos">Movimientos.csv</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- ==================== MODALES ==================== -->
+
+  <!-- Modal Carrito Móvil -->
+  <div id="mobileCartModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 class="modal-title">Carrito</h3>
+        <button type="button" class="btn btn-icon" data-close="mobileCartModal">✕</button>
+      </div>
+      <div id="mobileCartItems" style="display:flex;flex-direction:column;gap:8px;"></div>
+      <div class="field">
+        <input id="mobileCartNote" class="input" type="text" placeholder="Nota del ticket (opcional)..." />
+      </div>
+      <div class="total-line">
+        <span>Total</span>
+        <span class="total-amount" id="mobileCartModalTotal">$0.00</span>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button type="button" class="btn" id="mobileClearCartBtn">Vaciar</button>
+        <button type="button" class="btn btn-green" id="mobileCheckoutBtn" style="flex:1;padding:12px;">Cobrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Cobro / Pagos Mixtos -->
+  <div id="checkoutModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 class="modal-title">Cobrar ticket</h3>
+        <button type="button" class="btn btn-icon" data-close="checkoutModal">✕</button>
+      </div>
+
+      <div class="card-sm" style="background:#FFF2B3;display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-weight:700;">Total a cobrar</span>
+        <span style="font-size:26px;font-weight:700;" id="chkTotal">$0.00</span>
+      </div>
+
+      <div id="chkPaymentsList" style="display:flex;flex-direction:column;gap:8px;"></div>
+
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-sm btn-blue" id="addPaymentBtn">+ Agregar método</button>
+        <button type="button" class="btn btn-sm" id="chkExactBtn">Exacto</button>
+        <button type="button" class="btn btn-sm" data-cashpreset="200">Con $200</button>
+        <button type="button" class="btn btn-sm" data-cashpreset="500">Con $500</button>
+        <button type="button" class="btn btn-sm" data-cashpreset="1000">Con $1,000</button>
+      </div>
+
+      <div class="card-sm" style="display:flex;flex-direction:column;gap:4px;font-size:13.5px;">
+        <div style="display:flex;justify-content:space-between;">
+          <span>Suma pagos:</span><strong id="chkPaidSum">$0.00</strong>
+        </div>
+        <div style="display:flex;justify-content:space-between;">
+          <span>Restante:</span><strong id="chkRemaining">$0.00</strong>
+        </div>
+        <div id="chkChangeRow" class="hidden" style="display:flex;justify-content:space-between;color:#000;background:var(--ok);padding:4px 8px;border-radius:8px;margin-top:4px;">
+          <strong>Cambio a entregar:</strong><strong id="chkChangeAmt">$0.00</strong>
+        </div>
+        <div id="chkFeeHint" class="hidden" style="font-size:12px;color:var(--muted);margin-top:4px;"></div>
+      </div>
+
+      <div class="field">
+        <label for="chkNotes">Nota de venta (opcional)</label>
+        <input id="chkNotes" class="input" type="text" placeholder="Ej. Combo sábado, cliente apartado..." />
+      </div>
+
+      <button type="button" class="btn btn-green" id="confirmSaleBtn" style="padding:13px;font-size:16px;">Confirmar venta</button>
+    </div>
+  </div>
+
+  <!-- Modal Venta Rápida (CUSTOM) -->
+  <div id="customSaleModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 class="modal-title">Venta rápida (CUSTOM)</h3>
+        <button type="button" class="btn btn-icon" data-close="customSaleModal">✕</button>
+      </div>
+      <div class="form-grid form-grid-2">
+        <div class="field" style="grid-column:1 / -1;">
+          <label for="custName">Concepto / Producto</label>
+          <input id="custName" class="input" type="text" placeholder="Ej. Pin suelto, sticker especial..." />
+        </div>
+        <div class="field">
+          <label for="custQty">Cantidad</label>
+          <input id="custQty" class="input" type="number" min="1" step="1" value="1" />
+        </div>
+        <div class="field">
+          <label for="custPrice">Precio unitario ($)</label>
+          <input id="custPrice" class="input" type="number" min="0" step="0.01" placeholder="100" />
+        </div>
+        <div class="field">
+          <label for="custCost">Costo unit. (opcional)</label>
+          <input id="custCost" class="input" type="number" min="0" step="0.01" placeholder="Dejar vacío si no sabes" />
+        </div>
+        <div class="field">
+          <label for="custOwner">Propietario</label>
+          <select id="custOwner" class="select"></select>
+        </div>
+      </div>
+      <button type="button" class="btn btn-yellow" id="addCustomConfirmBtn" style="padding:12px;">Agregar al carrito</button>
+    </div>
+  </div>
+
+  <!-- Modal Producto (Alta / Edición) -->
+  <div id="productModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 class="modal-title" id="prodModalTitle">Producto</h3>
+        <button type="button" class="btn btn-icon" data-close="productModal">✕</button>
+      </div>
+      <div class="form-grid form-grid-2">
+        <div class="field">
+          <label for="pmSku">SKU</label>
+          <input id="pmSku" class="input" type="text" readonly style="background:#f0f0f0;" />
+        </div>
+        <div class="field">
+          <label for="pmActivo">Estado</label>
+          <select id="pmActivo" class="select">
+            <option value="true">Activo</option>
+            <option value="false">Inactivo (oculto en Ventas)</option>
+          </select>
+        </div>
+        <div class="field" style="grid-column:1 / -1;">
+          <label for="pmNombre">Nombre *</label>
+          <input id="pmNombre" class="input" type="text" placeholder="Ej. Peluche Chiikawa Usagi" />
+        </div>
+        <div class="field">
+          <label for="pmStock">Stock</label>
+          <input id="pmStock" class="input" type="number" min="0" step="1" value="1" />
+        </div>
+        <div class="field">
+          <label for="pmStockMin">Stock mínimo</label>
+          <input id="pmStockMin" class="input" type="number" min="0" step="1" value="1" />
+        </div>
+        <div class="field">
+          <label for="pmCosto">Costo ($) (vacío = pendiente)</label>
+          <input id="pmCosto" class="input" type="number" min="0" step="0.01" placeholder="Opcional" />
+        </div>
+        <div class="field">
+          <label for="pmPrecio">Precio ($) (vacío = pendiente)</label>
+          <input id="pmPrecio" class="input" type="number" min="0" step="0.01" placeholder="Opcional" />
+        </div>
+        <div class="field">
+          <label for="pmCategoria">Categoría *</label>
+          <select id="pmCategoria" class="select"></select>
+        </div>
+        <div class="field">
+          <label for="pmPropietario">Propietario *</label>
+          <select id="pmPropietario" class="select"></select>
+        </div>
+        <div class="field" style="grid-column:1 / -1;">
+          <label for="pmFranquicia">Franquicia</label>
+          <input id="pmFranquicia" class="input" type="text" placeholder="Ej. One Piece, Pokémon, Evangelion..." />
+        </div>
+        <div class="field" style="grid-column:1 / -1;">
+          <label for="pmNotas">Notas</label>
+          <input id="pmNotas" class="input" type="text" placeholder="Opcional..." />
+        </div>
+        <div class="field" style="grid-column:1 / -1;" id="pmMotivoWrap">
+          <label for="pmMotivo">Motivo si cambia stock (para Movimientos)</label>
+          <input id="pmMotivo" class="input" type="text" placeholder="Ej. Conteo físico sábado..." />
+        </div>
+      </div>
+      <button type="button" class="btn btn-green" id="saveProductBtn" style="padding:12px;">Guardar en Inventario</button>
+    </div>
+  </div>
+
+  <!-- Modal Anular Ticket -->
+  <div id="voidModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 class="modal-title">Anular ticket <span id="voidFolioText"></span></h3>
+        <button type="button" class="btn btn-icon" data-close="voidModal">✕</button>
+      </div>
+      <p style="margin:0;font-size:13.5px;font-weight:600;color:var(--muted);">
+        No se borrará ninguna fila: se marcará como <strong>Anulada</strong> en Ventas y Pagos, se devolverá el stock a Inventario y quedará registro en Movimientos.
+      </p>
+      <div class="field">
+        <label for="voidReason">Motivo (opcional)</label>
+        <input id="voidReason" class="input" type="text" placeholder="Ej. Error de captura, cliente cambió de opinión..." />
+      </div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button type="button" class="btn" data-close="voidModal">Cancelar</button>
+        <button type="button" class="btn btn-danger" id="confirmVoidBtn">Confirmar anulación</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       CONFIGURACIÓN RÁPIDA:
+       Si quieres que Alonso y Luis NO tengan que pegar la URL /exec cada vez,
+       pégala aquí entre las comillas antes de subir este archivo a GitHub Pages
+       o Hostinger. (Sin el PIN de Apps Script la URL no entrega ningún dato.)
+       ========================================================================= */
+    const DEFAULT_API_URL = '';
+
+    const STORAGE_KEYS = {
+      API_URL: 'tts_pos_live_api_url_v1',
+      CASHIER: 'tts_pos_live_cashier_v1',
+      REMEMBERED_PIN: 'tts_pos_live_pin_v1',
+      PIN_HASH: 'tts_pos_live_pin_hash_v1',
+      CACHE: 'tts_pos_live_cache_v1',
+      QUEUE: 'tts_pos_live_queue_v1',
+      CORTE_LOCAL: 'tts_pos_live_corte_local_v1',
+      META: 'tts_pos_live_meta_v1'
+    };
+
+    const REQUEST_TIMEOUT_MS = 25000;
+
+    // Estado en memoria (CERO datos reales embebidos)
+    const state = {
+      apiUrl: '',
+      pin: '',
+      cajero: 'Aldo',
+      online: true,
+      syncing: false,
+      lastSyncAt: '',
+      spreadsheetName: '',
+      timezone: 'America/Mexico_City',
+      config: {
+        propietarios: ['Aldo', 'Alonso', 'Luis', 'Alonso / Aldo', 'Todos'],
+        categorias: ['Llavero peluche', 'Peluche', 'Figura', 'Acrílico', 'Llavero', 'Pines', 'Lámpara', 'Otros'],
+        metodosPago: ['Efectivo', 'Tarjeta', 'Transferencia'],
+        receptores: ['Caja Stand', 'Aldo', 'Alonso', 'Luis'],
+        tiposMov: ['Entrada', 'Ajuste', 'Regalo', 'Merma', 'Devolución', 'Anulación'],
+        splits: {},
+        comisionTarjeta: 0.04,
+        fondoInicialCaja: 600
+      },
+      inventario: [],
+      ventas: [],
+      pagos: [],
+      movimientos: [],
+      corteInputs: {
+        fechaInicio: '',
+        fechaFin: '',
+        efectivoContadoTotal: null,
+        tarjetaReal: null,
+        transferenciaReal: null
+      },
+      queue: [],
+      cart: [],
+      checkoutKey: '',
+      checkoutPayments: [],
+      activeTab: 'ventas',
+      invSubTab: 'catalogo',
+      posCatFilter: 'Todos',
+      posOwnerFilter: 'Todos',
+      invFilter: 'Todos',
+      expandedFolios: {},
+      editingSku: null,
+      voidTargetFolio: null
+    };
+
+    /* ===================== UTILIDADES ===================== */
+    function $(id) { return document.getElementById(id); }
+
+    function esc(str) {
+      return String(str === null || str === undefined ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function money(n) {
+      const v = Number(n) || 0;
+      return '$' + v.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function round2(n) {
+      return Math.round((Number(n) + Number.EPSILON) * 100) / 100;
+    }
+
+    function todayISO() {
+      const now = new Date();
+      const parts = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'America/Mexico_City',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit'
+      }).formatToParts(now);
+      const map = {};
+      parts.forEach(p => { map[p.type] = p.value; });
+      return `${map.year}-${map.month}-${map.day}`;
+    }
+
+    function nowTimeHHMM() {
+      const now = new Date();
+      return new Intl.DateTimeFormat('es-MX', {
+        timeZone: 'America/Mexico_City',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false
+      }).format(now);
+    }
+
+    function lastSaturdayISO() {
+      const base = todayISO();
+      const [y, m, d] = base.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      const dow = dt.getDay(); // 0=dom, 6=sáb
+      const diff = (dow + 1) % 7; // hoy sábado -> 0, dom -> 1, lun -> 2...
+      dt.setDate(dt.getDate() - diff);
+      return dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0');
+    }
+
+    function firstOfMonthISO() {
+      return todayISO().slice(0, 8) + '01';
+    }
+
+    function genUUID() {
+      if (window.crypto && typeof crypto.randomUUID === 'function') {
+        return crypto.randomUUID();
+      }
+      return 'tts-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10) + '-' + Math.random().toString(36).slice(2, 10);
+    }
+
+    async function hashPin(pin) {
+      const salted = 'TTS_POS_SALT_2027::' + String(pin).trim();
+      if (window.crypto && crypto.subtle && window.TextEncoder) {
+        const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(salted));
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+      }
+      // Fallback simple no-criptográfico para file:// sin HTTPS
+      let h = 2166136261;
+      for (let i = 0; i < salted.length; i++) {
+        h ^= salted.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return 'fnv-' + (h >>> 0).toString(16);
+    }
+
+    function ownerClass(owner) {
+      if (owner === 'Aldo') return 'owner-Aldo';
+      if (owner === 'Alonso') return 'owner-Alonso';
+      if (owner === 'Luis') return 'owner-Luis';
+      if (owner === 'Alonso / Aldo') return 'owner-AlonsoAldo';
+      return 'owner-Todos';
+    }
+
+    function ownerBadge(owner) {
+      const cls = owner === 'Aldo' ? 'badge-blue'
+        : owner === 'Alonso' ? 'badge-pink'
+        : owner === 'Alonso / Aldo' ? 'badge-split'
+        : owner === 'Todos' ? 'badge-yellow'
+        : '';
+      return `<span class="badge ${cls}">${esc(owner || '—')}</span>`;
+    }
+
+    function toast(msg, kind = 'ok', ms = 3200) {
+      const el = document.createElement('div');
+      el.className = 'toast' + (kind === 'ok' ? '' : ' ' + kind);
+      el.textContent = msg;
+      $('toastStack').appendChild(el);
+      setTimeout(() => { el.remove(); }, ms);
+    }
+
+    function isValidExecUrl(url) {
+      return /^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec(?:\?.*)?$/i.test(String(url || '').trim());
+    }
+
+    function readJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    function writeJSON(key, val) {
+      try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+    }
+
+    /* ===================== API CLIENT ===================== */
+    async function apiCall(action, extra = {}) {
+      if (!state.apiUrl) throw { code: 'NO_URL', message: 'Falta la URL de Apps Script (/exec).' };
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+      try {
+        // Content-Type text/plain evita CORS preflight (OPTIONS) en Google Apps Script
+        const res = await fetch(state.apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(Object.assign({ action, pin: state.pin }, extra)),
+          redirect: 'follow',
+          signal: controller.signal
+        });
+        clearTimeout(timer);
+        if (!res.ok) {
+          throw { code: 'HTTP_' + res.status, message: 'Respuesta HTTP ' + res.status + ' del servidor.' };
+        }
+        const data = await res.json();
+        if (!data || data.ok !== true) {
+          throw {
+            code: (data && data.code) || 'API_ERROR',
+            message: (data && data.error) || 'Error desconocido de la API.'
+          };
+        }
+        state.online = true;
+        return data;
+      } catch (err) {
+        clearTimeout(timer);
+        if (err && err.code) throw err;
+        state.online = false;
+        const msg = err && err.name === 'AbortError'
+          ? 'Tiempo de espera agotado (señal lenta).'
+          : 'No se pudo conectar con Google Sheets.';
+        throw { code: 'NETWORK', message: msg };
+      }
+    }
+
+    function cloneObj(o) {
+      return JSON.parse(JSON.stringify(o));
+    }
+
+    function saveServerCacheFromState() {
+      writeJSON(STORAGE_KEYS.CACHE, {
+        config: state.config,
+        inventario: state.inventario,
+        ventas: state.ventas.filter(v => !v.pendingSync),
+        pagos: state.pagos.filter(p => !p.pendingSync),
+        movimientos: state.movimientos.filter(m => !m.pendingSync),
+        corteInputs: state.corteInputs
+      });
+      writeJSON(STORAGE_KEYS.META, {
+        lastSyncAt: state.lastSyncAt,
+        spreadsheetName: state.spreadsheetName,
+        timezone: state.timezone
+      });
+    }
+
+    function saveCache() {
+      // Solo persistir si no hay cola aplicada encima; si hay cola offline, actualizamos únicamente META
+      if (state.queue.length === 0) {
+        saveServerCacheFromState();
+      } else {
+        writeJSON(STORAGE_KEYS.META, {
+          lastSyncAt: state.lastSyncAt,
+          spreadsheetName: state.spreadsheetName,
+          timezone: state.timezone
+        });
+      }
+    }
+
+    function loadCache() {
+      const c = readJSON(STORAGE_KEYS.CACHE, null);
+      if (c) {
+        if (c.config) state.config = cloneObj(c.config);
+        state.inventario = Array.isArray(c.inventario) ? cloneObj(c.inventario) : [];
+        state.ventas = Array.isArray(c.ventas) ? cloneObj(c.ventas) : [];
+        state.pagos = Array.isArray(c.pagos) ? cloneObj(c.pagos) : [];
+        state.movimientos = Array.isArray(c.movimientos) ? cloneObj(c.movimientos) : [];
+        if (c.corteInputs) state.corteInputs = cloneObj(c.corteInputs);
+      }
+      const localCorte = readJSON(STORAGE_KEYS.CORTE_LOCAL, null);
+      if (localCorte) {
+        if (state.corteInputs.efectivoContadoTotal === null && localCorte.efectivoContadoTotal !== null) {
+          state.corteInputs.efectivoContadoTotal = localCorte.efectivoContadoTotal;
+        }
+        if (state.corteInputs.tarjetaReal === null && localCorte.tarjetaReal !== null) {
+          state.corteInputs.tarjetaReal = localCorte.tarjetaReal;
+        }
+        if (state.corteInputs.transferenciaReal === null && localCorte.transferenciaReal !== null) {
+          state.corteInputs.transferenciaReal = localCorte.transferenciaReal;
+        }
+      }
+      const m = readJSON(STORAGE_KEYS.META, null);
+      if (m) {
+        state.lastSyncAt = m.lastSyncAt || '';
+        state.spreadsheetName = m.spreadsheetName || '';
+        state.timezone = m.timezone || 'America/Mexico_City';
+      }
+      state.queue = readJSON(STORAGE_KEYS.QUEUE, []);
+    }
+
+    function saveQueue() {
+      writeJSON(STORAGE_KEYS.QUEUE, state.queue);
+      updateConnectionUI();
+    }
+
+    function saveLocalCorteInputs() {
+      writeJSON(STORAGE_KEYS.CORTE_LOCAL, state.corteInputs);
+    }
+
+    function applySyncData(data) {
+      if (data.config) state.config = data.config;
+      state.inventario = Array.isArray(data.inventario) ? data.inventario : [];
+      state.ventas = Array.isArray(data.ventas) ? data.ventas : [];
+      state.pagos = Array.isArray(data.pagos) ? data.pagos : [];
+      state.movimientos = Array.isArray(data.movimientos) ? data.movimientos : [];
+      if (data.corteInputs) {
+        state.corteInputs = Object.assign({
+          fechaInicio: '',
+          fechaFin: '',
+          efectivoContadoTotal: null,
+          tarjetaReal: null,
+          transferenciaReal: null
+        }, data.corteInputs);
+        const localDraft = readJSON(STORAGE_KEYS.CORTE_LOCAL, null);
+        if (localDraft) {
+          if (state.corteInputs.efectivoContadoTotal === null && localDraft.efectivoContadoTotal !== null) {
+            state.corteInputs.efectivoContadoTotal = localDraft.efectivoContadoTotal;
+          }
+          if (state.corteInputs.tarjetaReal === null && localDraft.tarjetaReal !== null) {
+            state.corteInputs.tarjetaReal = localDraft.tarjetaReal;
+          }
+          if (state.corteInputs.transferenciaReal === null && localDraft.transferenciaReal !== null) {
+            state.corteInputs.transferenciaReal = localDraft.transferenciaReal;
+          }
+        }
+      }
+      state.spreadsheetName = data.spreadsheetName || 'Inventario Tony Chop';
+      state.timezone = data.timezone || 'America/Mexico_City';
+      state.lastSyncAt = new Date().toLocaleString('es-MX', { timeZone: 'America/Mexico_City' });
+      saveCache();
+      // Si hay operaciones offline pendientes, reaplicar sus cambios optimistas en memoria para que Corte/Stock sigan coherentes
+      reapplyOfflineOverlay();
+    }
+
+    function reapplyOfflineOverlay() {
+      state.queue.forEach(item => {
+        if (item.action === 'create_sale') {
+          const p = item.payload;
+          const folio = item.localFolio;
+          const alreadyInVentas = state.ventas.some(v => v.folio === folio);
+          if (!alreadyInVentas) {
+            p.items.forEach((it, idx) => {
+              if (it.sku !== 'CUSTOM') {
+                const prod = state.inventario.find(x => x.sku === it.sku);
+                if (prod) prod.stock = (Number(prod.stock) || 0) - Number(it.cantidad);
+              }
+              const prodRef = state.inventario.find(x => x.sku === it.sku);
+              const cost = prodRef ? prodRef.costo : (it.costoUnit === '' || it.costoUnit === undefined ? null : Number(it.costoUnit));
+              state.ventas.push({
+                idLinea: 'OFF-' + item.id.slice(0, 6) + '-' + idx,
+                folio: folio,
+                fecha: p.fecha,
+                hora: p.hora,
+                sku: it.sku,
+                producto: it.producto,
+                cantidad: Number(it.cantidad),
+                costoUnit: cost,
+                precioLista: it.precioLista === undefined ? null : it.precioLista,
+                precioReal: Number(it.precioReal),
+                propietario: it.propietario || (prodRef ? prodRef.propietario : p.cajero),
+                cajero: p.cajero,
+                estado: 'Activa',
+                notas: p.notas || '',
+                subtotal: round2(Number(it.cantidad) * Number(it.precioReal)),
+                ganancia: cost === null ? null : round2((Number(it.precioReal) - cost) * Number(it.cantidad)),
+                pendingSync: true
+              });
+            });
+            p.payments.forEach((pay, idx) => {
+              state.pagos.push({
+                idPago: 'OFFP-' + item.id.slice(0, 6) + '-' + idx,
+                folio: folio,
+                fecha: p.fecha,
+                metodo: pay.metodo,
+                monto: Number(pay.monto),
+                receptor: pay.receptor,
+                referencia: pay.referencia || '',
+                estado: 'Activa',
+                idempotencyKey: p.idempotencyKey,
+                pendingSync: true
+              });
+            });
+          }
+        } else if (item.action === 'void_sale') {
+          state.ventas.forEach(v => {
+            if (v.folio === item.payload.folio && v.estado !== 'Anulada') {
+              v.estado = 'Anulada';
+              v.pendingSync = true;
+              if (v.sku !== 'CUSTOM') {
+                const prod = state.inventario.find(x => x.sku === v.sku);
+                if (prod) prod.stock = (Number(prod.stock) || 0) + (Number(v.cantidad) || 0);
+              }
+            }
+          });
+          state.pagos.forEach(p => { if (p.folio === item.payload.folio) { p.estado = 'Anulada'; p.pendingSync = true; } });
+        }
+      });
+    }
+
+    async function syncAll(silent = false) {
+      if (state.syncing) return;
+      state.syncing = true;
+      updateConnectionUI();
+      try {
+        // Primero subir cola offline si hay elementos pendientes
+        if (state.queue.length > 0) {
+          await flushQueue(true);
+        }
+        const data = await apiCall('sync');
+        applySyncData(data);
+        populateDynamicSelects();
+        renderAll();
+        if (!silent) toast('Sincronizado con Google Sheets', 'ok');
+      } catch (err) {
+        if (err.code === 'UNAUTHORIZED') {
+          toast('PIN rechazado por el servidor', 'error');
+          lockApp(false);
+        } else if (!silent) {
+          toast(err.message || 'Sin conexión con Sheets', 'warn');
+        }
+      } finally {
+        state.syncing = false;
+        updateConnectionUI();
+      }
+    }
+
+    async function flushQueue(silent = false) {
+      if (!state.queue.length) {
+        if (!silent) toast('No hay operaciones pendientes', 'info');
+        return;
+      }
+      let sent = 0;
+      const remaining = [];
+      let authFailed = false;
+
+      for (let i = 0; i < state.queue.length; i++) {
+        const item = state.queue[i];
+        if (authFailed) { remaining.push(item); continue; }
+        try {
+          await apiCall(item.action, item.payload);
+          sent++;
+        } catch (err) {
+          item.lastError = err.message || 'Error al subir';
+          item.lastErrorCode = err.code || 'ERROR';
+          remaining.push(item);
+          if (err.code === 'NETWORK') {
+            // Dejar el resto sin intentar
+            for (let j = i + 1; j < state.queue.length; j++) remaining.push(state.queue[j]);
+            break;
+          }
+          if (err.code === 'UNAUTHORIZED') {
+            authFailed = true;
+          }
+        }
+      }
+
+      state.queue = remaining;
+      saveQueue();
+      if (!silent) {
+        if (sent > 0 && remaining.length === 0) {
+          toast(`${sent} operación(es) subida(s). Actualizando...`, 'ok');
+          await syncAll(true);
+        } else if (remaining.length > 0) {
+          toast(`Subidas: ${sent}. Pendientes con error/red: ${remaining.length}`, 'warn', 4500);
+        }
+      }
+      renderQueue();
+    }
+
+    function updateConnectionUI() {
+      const pill = $('connPill');
+      const txt = $('connText');
+      const banner = $('offlineBanner');
+      const qCount = state.queue.length;
+      const hasErr = state.queue.some(q => q.lastErrorCode && q.lastErrorCode !== 'NETWORK');
+
+      if ($('queueCountBadge')) $('queueCountBadge').textContent = String(qCount);
+
+      pill.className = 'status-pill';
+      if (state.syncing) {
+        pill.classList.add('pending');
+        txt.textContent = 'SYNC...';
+      } else if (!state.online) {
+        pill.classList.add('offline');
+        txt.textContent = qCount ? `OFF · ${qCount} PEND` : 'SIN RED';
+      } else if (hasErr) {
+        pill.classList.add('error');
+        txt.textContent = `${qCount} REVISAR`;
+      } else if (qCount > 0) {
+        pill.classList.add('pending');
+        txt.textContent = `${qCount} PEND.`;
+      } else {
+        txt.textContent = 'EN LÍNEA';
+      }
+
+      if (!state.online || qCount > 0) {
+        banner.classList.remove('hidden');
+        $('offlineBannerText').textContent = !state.online
+          ? `Sin conexión con Sheets. ${qCount ? qCount + ' operación(es) en cola offline.' : 'Trabajando con caché local.'}`
+          : `Tienes ${qCount} operación(es) pendiente(s) de sincronizar.`;
+      } else {
+        banner.classList.add('hidden');
+      }
+    }
+
+    /* ===================== LOGIN / AUTH ===================== */
+    function initLogin() {
+      const savedUrl = localStorage.getItem(STORAGE_KEYS.API_URL) || DEFAULT_API_URL;
+      const savedCashier = localStorage.getItem(STORAGE_KEYS.CASHIER) || 'Aldo';
+      const savedPin = localStorage.getItem(STORAGE_KEYS.REMEMBERED_PIN) || '';
+      state.apiUrl = savedUrl;
+      state.cajero = savedCashier;
+
+      $('loginApiUrl').value = savedUrl;
+      if (savedUrl && isValidExecUrl(savedUrl)) {
+        $('apiUrlBlock').classList.add('hidden');
+        $('toggleApiUrlBtn').classList.remove('hidden');
+      } else {
+        $('apiUrlBlock').classList.remove('hidden');
+        $('toggleApiUrlBtn').classList.add('hidden');
+      }
+
+      selectLoginCashier(savedCashier);
+      if (savedPin) {
+        $('loginPin').value = savedPin;
+        $('rememberPinChk').checked = true;
+      }
+
+      // Intentar auto-acceso si hay PIN recordado o en sesión
+      const sessionPin = sessionStorage.getItem(STORAGE_KEYS.REMEMBERED_PIN) || savedPin;
+      if (savedUrl && isValidExecUrl(savedUrl) && sessionPin) {
+        state.pin = sessionPin;
+        attemptUnlock(true);
+      }
+    }
+
+    function selectLoginCashier(name) {
+      state.cajero = name;
+      document.querySelectorAll('#loginCashierPills .pill-choice').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.owner === name);
+      });
+    }
+
+    function showLoginAlert(msg, kind = 'danger') {
+      const box = $('loginAlert');
+      box.className = 'alert-box alert-' + kind;
+      box.textContent = msg;
+      box.classList.remove('hidden');
+    }
+
+    async function attemptUnlock(silentAuto = false) {
+      const url = $('loginApiUrl').value.trim();
+      const pin = $('loginPin').value.trim();
+      const remember = $('rememberPinChk').checked;
+
+      $('loginAlert').classList.add('hidden');
+
+      if (!isValidExecUrl(url)) {
+        if (!silentAuto) showLoginAlert('Ingresa una URL válida de Apps Script que empiece con https://script.google.com/macros/s/ y termine en /exec.');
+        $('apiUrlBlock').classList.remove('hidden');
+        return;
+      }
+      if (!pin) {
+        if (!silentAuto) showLoginAlert('Escribe tu PIN de acceso.');
+        return;
+      }
+
+      state.apiUrl = url;
+      state.pin = pin;
+      $('loginBtn').disabled = true;
+      $('loginBtn').textContent = 'Conectando...';
+
+      try {
+        loadCache();
+        if (state.queue.length > 0) {
+          // Intentar subir antes de descargar
+          await flushQueue(true);
+        }
+        const data = await apiCall('sync');
+        localStorage.setItem(STORAGE_KEYS.API_URL, url);
+        localStorage.setItem(STORAGE_KEYS.CASHIER, state.cajero);
+        sessionStorage.setItem(STORAGE_KEYS.REMEMBERED_PIN, pin);
+        if (remember) {
+          localStorage.setItem(STORAGE_KEYS.REMEMBERED_PIN, pin);
+        } else {
+          localStorage.removeItem(STORAGE_KEYS.REMEMBERED_PIN);
+        }
+        const h = await hashPin(pin);
+        localStorage.setItem(STORAGE_KEYS.PIN_HASH, h);
+
+        applySyncData(data);
+        enterApp();
+        if (!silentAuto) toast(`¡Bienvenido, ${state.cajero}!`, 'ok');
+      } catch (err) {
+        if (err.code === 'NETWORK') {
+          // Fallback offline seguro solo si hay caché y el hash del PIN coincide
+          const storedHash = localStorage.getItem(STORAGE_KEYS.PIN_HASH);
+          const providedHash = await hashPin(pin);
+          const hasCache = Boolean(localStorage.getItem(STORAGE_KEYS.CACHE));
+          if (hasCache && storedHash && storedHash === providedHash) {
+            state.online = false;
+            sessionStorage.setItem(STORAGE_KEYS.REMEMBERED_PIN, pin);
+            loadCache();
+            reapplyOfflineOverlay();
+            enterApp();
+            toast('Abierto en modo offline con caché local', 'warn', 4000);
+            return;
+          }
+          showLoginAlert('Sin conexión con Google Sheets y no hay caché verificada en este dispositivo.');
+        } else {
+          showLoginAlert(err.message || 'No se pudo iniciar sesión.');
+        }
+      } finally {
+        $('loginBtn').disabled = false;
+        $('loginBtn').textContent = 'Entrar y sincronizar';
+      }
+    }
+
+    function enterApp() {
+      $('loginScreen').classList.add('hidden');
+      $('appShell').classList.remove('hidden');
+
+      const today = todayISO();
+      if (!$('histDate').value) $('histDate').value = today;
+      if (!$('corteStart').value) $('corteStart').value = state.corteInputs.fechaInicio || today;
+      if (!$('corteEnd').value) $('corteEnd').value = state.corteInputs.fechaFin || today;
+
+      populateDynamicSelects();
+      renderAll();
+      updateConnectionUI();
+    }
+
+    function lockApp(clearRemembered = false) {
+      sessionStorage.removeItem(STORAGE_KEYS.REMEMBERED_PIN);
+      if (clearRemembered) {
+        localStorage.removeItem(STORAGE_KEYS.REMEMBERED_PIN);
+        $('rememberPinChk').checked = false;
+        $('loginPin').value = '';
+      }
+      state.pin = '';
+      $('appShell').classList.add('hidden');
+      $('loginScreen').classList.remove('hidden');
+      updateConnectionUI();
+    }
+
+    /* ===================== SELECTS & RENDER GENERAL ===================== */
+    function populateDynamicSelects() {
+      const owners = state.config.propietarios || ['Aldo', 'Alonso', 'Luis', 'Alonso / Aldo', 'Todos'];
+      const cashiers = owners.filter(o => !o.includes('/') && o !== 'Todos');
+      const hSel = $('headerCashier');
+      hSel.innerHTML = cashiers.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+      if (cashiers.includes(state.cajero)) hSel.value = state.cajero;
+
+      $('custOwner').innerHTML = owners.map(o => `<option value="${esc(o)}">${esc(o)}</option>`).join('');
+      $('custOwner').value = cashiers.includes(state.cajero) ? state.cajero : owners[0];
+
+      $('pmCategoria').innerHTML = (state.config.categorias || []).map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+      $('pmPropietario').innerHTML = owners.map(o => `<option value="${esc(o)}">${esc(o)}</option>`).join('');
+
+      const movTypes = (state.config.tiposMov || []).filter(t => t !== 'Anulación');
+      $('movTipo').innerHTML = movTypes.map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join('');
+
+      const movSkuSel = $('movSku');
+      const prevSku = movSkuSel.value;
+      movSkuSel.innerHTML = state.inventario
+        .slice()
+        .sort((a, b) => a.sku.localeCompare(b.sku))
+        .map(p => `<option value="${esc(p.sku)}">${esc(p.sku)} — ${esc(p.nombre)} (Stock: ${p.stock})</option>`)
+        .join('');
+      if (prevSku) movSkuSel.value = prevSku;
+
+      $('cfgComision').value = round2((Number(state.config.comisionTarjeta) || 0) * 100);
+      $('cfgFondo').value = Number(state.config.fondoInicialCaja) || 0;
+    }
+
+    function renderAll() {
+      renderPosFilters();
+      renderProducts();
+      renderCart();
+      renderHistory();
+      renderInventario();
+      renderMovimientos();
+      renderCorte();
+      renderSyncTab();
+      updateConnectionUI();
+    }
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      document.querySelectorAll('.tab-view').forEach(s => s.classList.toggle('hidden', s.id !== 'tab-' + tab));
+      if (tab === 'corte') renderCorte();
+      if (tab === 'sync') renderSyncTab();
+      if (tab === 'historial') renderHistory();
+    }
+
+    /* ===================== TAB 1: VENTAS ===================== */
+    function renderPosFilters() {
+      const cats = ['Todos', ...(state.config.categorias || [])];
+      $('catChips').innerHTML = cats.map(c =>
+        `<button type="button" class="chip ${state.posCatFilter === c ? 'active' : ''}" data-cat="${esc(c)}">${esc(c)}</button>`
+      ).join('');
+      $('catChips').querySelectorAll('.chip').forEach(b => {
+        b.onclick = () => { state.posCatFilter = b.dataset.cat; renderPosFilters(); renderProducts(); };
+      });
+
+      const owners = ['Todos', ...(state.config.propietarios || [])];
+      $('ownerChips').innerHTML = owners.map(o =>
+        `<button type="button" class="chip ${state.posOwnerFilter === o ? 'active' : ''}" data-owner="${esc(o)}">${esc(o === 'Todos' ? 'Todos los socios' : o)}</button>`
+      ).join('');
+      $('ownerChips').querySelectorAll('.chip').forEach(b => {
+        b.onclick = () => { state.posOwnerFilter = b.dataset.owner; renderPosFilters(); renderProducts(); };
+      });
+    }
+
+    function renderProducts() {
+      const q = $('posSearch').value.trim().toLowerCase();
+      const items = state.inventario.filter(p => {
+        if (p.activo === false) return false;
+        if (state.posCatFilter !== 'Todos' && p.categoria !== state.posCatFilter) return false;
+        if (state.posOwnerFilter !== 'Todos' && p.propietario !== state.posOwnerFilter) return false;
+        if (!q) return true;
+        return (
+          p.sku.toLowerCase().includes(q) ||
+          p.nombre.toLowerCase().includes(q) ||
+          (p.franquicia || '').toLowerCase().includes(q) ||
+          (p.categoria || '').toLowerCase().includes(q)
+        );
+      });
+
+      if (!items.length) {
+        $('productsGrid').innerHTML = `<div class="card empty-state" style="grid-column:1 / -1;">No hay productos que coincidan con el filtro.</div>`;
+        return;
+      }
+
+      $('productsGrid').innerHTML = items.map(p => {
+        const out = Number(p.stock) <= 0;
+        const low = !out && Number(p.stock) <= Number(p.stockMin || 1);
+        const noCost = p.costo === null || p.costo === undefined;
+        const noPrice = p.precio === null || p.precio === undefined;
+        const stockBadge = out
+          ? `<span class="badge badge-danger">AGOTADO</span>`
+          : low
+          ? `<span class="badge badge-warn">STOCK: ${p.stock}</span>`
+          : `<span class="badge">STOCK: ${p.stock}</span>`;
+
+        return `
+          <button type="button" class="prod-card ${ownerClass(p.propietario)} ${out ? 'out' : ''}" data-sku="${esc(p.sku)}">
+            <div class="prod-top">
+              <span class="prod-sku">${esc(p.sku)} · ${esc(p.categoria)}</span>
+              ${stockBadge}
+            </div>
+            <h3 class="prod-name">${esc(p.nombre)}</h3>
+            <div class="prod-meta">${esc(p.franquicia || 'Sin franquicia')}</div>
+            <div style="display:flex;gap:4px;flex-wrap:wrap;">
+              ${ownerBadge(p.propietario)}
+              ${noCost ? '<span class="badge badge-warn">Sin costo</span>' : ''}
+              ${noPrice ? '<span class="badge badge-danger">Sin precio</span>' : ''}
+            </div>
+            <div class="prod-bottom">
+              <span class="prod-price">${noPrice ? 'Definir $' : money(p.precio)}</span>
+              <span class="badge badge-dark">+ Agregar</span>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      $('productsGrid').querySelectorAll('.prod-card').forEach(btn => {
+        btn.onclick = () => addProductToCart(btn.dataset.sku);
+      });
+    }
+
+    function addProductToCart(sku) {
+      const p = state.inventario.find(x => x.sku === sku);
+      if (!p) return;
+      if (Number(p.stock) <= 0) {
+        toast(`${p.nombre} está agotado`, 'warn');
+        return;
+      }
+
+      const existing = state.cart.find(c => c.sku === sku);
+      if (existing) {
+        if (existing.cantidad + 1 > p.stock) {
+          toast(`Solo hay ${p.stock} pieza(s) en stock`, 'warn');
+          return;
+        }
+        existing.cantidad += 1;
+        renderCart();
+        return;
+      }
+
+      let price = p.precio;
+      if (price === null || price === undefined) {
+        const input = prompt(`"${p.nombre}" no tiene precio definido. ¿A qué precio lo vendes hoy?`, '');
+        if (input === null) return;
+        const parsed = parseFloat(input);
+        if (!isFinite(parsed) || parsed < 0) {
+          toast('Precio inválido', 'error');
+          return;
+        }
+        price = round2(parsed);
+      }
+
+      state.cart.push({
+        sku: p.sku,
+        producto: p.nombre,
+        cantidad: 1,
+        costoUnit: p.costo,
+        precioLista: p.precio,
+        precioReal: price,
+        propietario: p.propietario,
+        maxStock: Number(p.stock)
+      });
+      renderCart();
+      toast(`+1 ${p.nombre}`, 'info', 1400);
+    }
+
+    function cartTotal() {
+      return round2(state.cart.reduce((s, it) => s + Number(it.cantidad) * Number(it.precioReal), 0));
+    }
+
+    function cartQty() {
+      return state.cart.reduce((s, it) => s + Number(it.cantidad), 0);
+    }
+
+    function renderCart() {
+      const total = cartTotal();
+      const count = cartQty();
+      $('cartCountBadge').textContent = String(count);
+      $('desktopCartTotal').textContent = money(total);
+      $('mobileCartTotal').textContent = money(total);
+      $('mobileCartCount').textContent = `${count} artículo${count === 1 ? '' : 's'}`;
+      $('mobileCartModalTotal').textContent = money(total);
+      $('desktopCheckoutBtn').disabled = state.cart.length === 0;
+      $('mobileCheckoutBtn').disabled = state.cart.length === 0;
+
+      const html = state.cart.length === 0
+        ? `<div class="empty-state">Toca un producto para agregarlo al carrito.</div>`
+        : state.cart.map((it, idx) => `
+          <div class="cart-item">
+            <div class="cart-item-top">
+              <div>
+                <div class="cart-item-title">${esc(it.producto)}</div>
+                <div style="font-size:11px;font-weight:600;color:var(--muted);">${esc(it.sku)} · ${esc(it.propietario)}</div>
+              </div>
+              <button type="button" class="btn btn-sm btn-danger" style="padding:3px 8px;" data-del="${idx}">✕</button>
+            </div>
+            <div class="cart-item-controls">
+              <div class="qty-box">
+                <button type="button" class="qty-btn" data-dec="${idx}">−</button>
+                <span class="qty-val">${it.cantidad}</span>
+                <button type="button" class="qty-btn" data-inc="${idx}">+</button>
+              </div>
+              <div style="display:flex;align-items:center;gap:6px;">
+                <input type="number" step="0.01" min="0" class="price-inline" value="${it.precioReal}" data-price="${idx}" aria-label="Precio real" />
+                <strong style="min-width:68px;text-align:right;font-size:13.5px;">${money(it.cantidad * it.precioReal)}</strong>
+              </div>
+            </div>
+          </div>
+        `).join('');
+
+      ['desktopCartItems', 'mobileCartItems'].forEach(containerId => {
+        const box = $(containerId);
+        box.innerHTML = html;
+        box.querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
+          state.cart.splice(Number(b.dataset.del), 1);
+          renderCart();
+        });
+        box.querySelectorAll('[data-dec]').forEach(b => b.onclick = () => {
+          const idx = Number(b.dataset.dec);
+          if (state.cart[idx].cantidad > 1) state.cart[idx].cantidad--;
+          else state.cart.splice(idx, 1);
+          renderCart();
+        });
+        box.querySelectorAll('[data-inc]').forEach(b => b.onclick = () => {
+          const idx = Number(b.dataset.inc);
+          const item = state.cart[idx];
+          if (item.sku !== 'CUSTOM' && item.cantidad + 1 > item.maxStock) {
+            toast(`Stock máximo: ${item.maxStock}`, 'warn');
+            return;
+          }
+          item.cantidad++;
+          renderCart();
+        });
+        box.querySelectorAll('[data-price]').forEach(inp => inp.onchange = () => {
+          const idx = Number(inp.dataset.price);
+          const v = parseFloat(inp.value);
+          state.cart[idx].precioReal = isFinite(v) && v >= 0 ? round2(v) : 0;
+          renderCart();
+        });
+      });
+    }
+
+    function openCheckoutModal() {
+      if (!state.cart.length) return;
+      $('mobileCartModal').classList.add('hidden');
+      const total = cartTotal();
+      state.checkoutKey = genUUID();
+      state.checkoutPayments = [{
+        metodo: 'Efectivo',
+        monto: total,
+        receptor: 'Caja Stand',
+        referencia: ''
+      }];
+      $('chkNotes').value = $('cartNote').value || $('mobileCartNote').value || '';
+      renderCheckoutPayments();
+      $('checkoutModal').classList.remove('hidden');
+    }
+
+    function defaultReceptorFor(metodo) {
+      return metodo === 'Efectivo' ? 'Caja Stand' : state.cajero;
+    }
+
+    function renderCheckoutPayments() {
+      const total = cartTotal();
+      $('chkTotal').textContent = money(total);
+      const metodos = state.config.metodosPago || ['Efectivo', 'Tarjeta', 'Transferencia'];
+      const receptores = state.config.receptores || ['Caja Stand', 'Aldo', 'Alonso', 'Luis'];
+
+      $('chkPaymentsList').innerHTML = state.checkoutPayments.map((p, idx) => `
+        <div class="card-sm" style="display:flex;flex-direction:column;gap:8px;background:#FFF9FB;">
+          <div class="form-grid form-grid-2">
+            <div class="field">
+              <label>Método</label>
+              <select class="select" data-pmet="${idx}">
+                ${metodos.map(m => `<option value="${esc(m)}" ${p.metodo === m ? 'selected' : ''}>${esc(m)}</option>`).join('')}
+              </select>
+            </div>
+            <div class="field">
+              <label>Receptor</label>
+              <select class="select" data-prec="${idx}">
+                ${receptores.map(r => `<option value="${esc(r)}" ${p.receptor === r ? 'selected' : ''}>${esc(r)}</option>`).join('')}
+              </select>
+            </div>
+            <div class="field">
+              <label>Monto ($)</label>
+              <input class="input" type="number" step="0.01" min="0" value="${p.monto}" data-pmnt="${idx}" />
+            </div>
+            <div class="field">
+              <label>Referencia (opcional)</label>
+              <input class="input" type="text" value="${esc(p.referencia)}" placeholder="Últimos 4 / folio" data-pref="${idx}" />
+            </div>
+          </div>
+          ${state.checkoutPayments.length > 1 ? `<button type="button" class="btn btn-sm btn-danger" style="align-self:flex-end;" data-pdel="${idx}">Quitar pago</button>` : ''}
+        </div>
+      `).join('');
+
+      $('chkPaymentsList').querySelectorAll('[data-pmet]').forEach(s => s.onchange = () => {
+        const i = Number(s.dataset.pmet);
+        state.checkoutPayments[i].metodo = s.value;
+        state.checkoutPayments[i].receptor = defaultReceptorFor(s.value);
+        renderCheckoutPayments();
+      });
+      $('chkPaymentsList').querySelectorAll('[data-prec]').forEach(s => s.onchange = () => {
+        state.checkoutPayments[Number(s.dataset.prec)].receptor = s.value;
+      });
+      $('chkPaymentsList').querySelectorAll('[data-pmnt]').forEach(inp => inp.oninput = () => {
+        const i = Number(inp.dataset.pmnt);
+        state.checkoutPayments[i].monto = parseFloat(inp.value) || 0;
+        updateCheckoutMath();
+      });
+      $('chkPaymentsList').querySelectorAll('[data-pref]').forEach(inp => inp.oninput = () => {
+        state.checkoutPayments[Number(inp.dataset.pref)].referencia = inp.value;
+      });
+      $('chkPaymentsList').querySelectorAll('[data-pdel]').forEach(b => b.onclick = () => {
+        state.checkoutPayments.splice(Number(b.dataset.pdel), 1);
+        renderCheckoutPayments();
+      });
+
+      updateCheckoutMath();
+    }
+
+    function updateCheckoutMath() {
+      const total = cartTotal();
+      const paid = round2(state.checkoutPayments.reduce((s, p) => s + (Number(p.monto) || 0), 0));
+      const diff = round2(paid - total);
+      $('chkPaidSum').textContent = money(paid);
+      $('chkRemaining').textContent = diff < 0 ? money(Math.abs(diff)) : '$0.00';
+
+      const hasCash = state.checkoutPayments.some(p => p.metodo === 'Efectivo');
+      if (diff > 0.009 && hasCash) {
+        $('chkChangeRow').classList.remove('hidden');
+        $('chkChangeAmt').textContent = money(diff);
+      } else {
+        $('chkChangeRow').classList.add('hidden');
+      }
+
+      const cardAmt = round2(state.checkoutPayments.filter(p => p.metodo === 'Tarjeta').reduce((s, p) => s + (Number(p.monto) || 0), 0));
+      const feeRate = Number(state.config.comisionTarjeta) || 0;
+      if (cardAmt > 0 && feeRate > 0) {
+        const fee = round2(cardAmt * feeRate);
+        $('chkFeeHint').classList.remove('hidden');
+        $('chkFeeHint').textContent = `Referencia comisión tarjeta (${(feeRate * 100).toFixed(1)}%): −${money(fee)} (neto aprox. ${money(cardAmt - fee)})`;
+      } else {
+        $('chkFeeHint').classList.add('hidden');
+      }
+    }
+
+    async function confirmSale() {
+      const total = cartTotal();
+      const paidRaw = round2(state.checkoutPayments.reduce((s, p) => s + (Number(p.monto) || 0), 0));
+      if (paidRaw + 0.02 < total) {
+        toast(`Faltan ${money(total - paidRaw)} por cubrir`, 'warn');
+        return;
+      }
+
+      // Ajustar sobrepago en Efectivo como cambio para registrar el monto exacto en Pagos
+      const normalizedPayments = state.checkoutPayments.map(p => ({
+        metodo: p.metodo,
+        receptor: p.receptor,
+        monto: round2(Number(p.monto) || 0),
+        referencia: (p.referencia || '').trim()
+      })).filter(p => p.monto > 0);
+
+      let excess = round2(paidRaw - total);
+      if (excess > 0.009) {
+        const cashIdx = normalizedPayments.findIndex(p => p.metodo === 'Efectivo');
+        if (cashIdx === -1) {
+          toast('El pago excede el total sin método Efectivo para dar cambio', 'warn');
+          return;
+        }
+        normalizedPayments[cashIdx].monto = round2(normalizedPayments[cashIdx].monto - excess);
+        if (normalizedPayments[cashIdx].monto <= 0) normalizedPayments.splice(cashIdx, 1);
+      }
+
+      const payload = {
+        idempotencyKey: state.checkoutKey,
+        fecha: todayISO(),
+        hora: nowTimeHHMM(),
+        cajero: state.cajero,
+        notas: $('chkNotes').value.trim(),
+        items: state.cart.map(it => ({
+          sku: it.sku,
+          producto: it.producto,
+          cantidad: it.cantidad,
+          costoUnit: it.costoUnit === null || it.costoUnit === undefined ? '' : it.costoUnit,
+          precioLista: it.precioLista === null || it.precioLista === undefined ? '' : it.precioLista,
+          precioReal: it.precioReal,
+          propietario: it.propietario
+        })),
+        payments: normalizedPayments
+      };
+
+      const btn = $('confirmSaleBtn');
+      btn.disabled = true;
+      btn.textContent = 'Guardando...';
+
+      try {
+        const res = await apiCall('create_sale', payload);
+        if (res.duplicate) {
+          toast(res.message || 'Venta ya registrada', 'info');
+          await syncAll(true);
+        } else {
+          // Aplicar respuesta instantánea del servidor
+          (res.inventarioUpdates || []).forEach(u => {
+            const p = state.inventario.find(x => x.sku === u.sku);
+            if (p) p.stock = u.stock;
+          });
+          (res.newVentas || []).forEach(v => state.ventas.push(v));
+          (res.newPagos || []).forEach(p => state.pagos.push(p));
+          state.lastSyncAt = new Date().toLocaleString('es-MX', { timeZone: 'America/Mexico_City' });
+          saveCache();
+          toast(`Venta guardada · ${res.folio}`, 'ok', 3500);
+        }
+        finishSaleReset();
+      } catch (err) {
+        if (err.code === 'NETWORK') {
+          // Guardar en cola offline + overlay optimista
+          const localFolio = 'OFF-' + todayISO().replace(/-/g, '') + '-' + String(state.queue.length + 1).padStart(3, '0');
+          state.queue.push({
+            id: genUUID(),
+            action: 'create_sale',
+            localFolio: localFolio,
+            createdAt: new Date().toISOString(),
+            payload: payload,
+            lastError: err.message,
+            lastErrorCode: 'NETWORK'
+          });
+          saveQueue();
+          loadCache();
+          reapplyOfflineOverlay();
+          toast(`Sin red: guardado en cola offline (${localFolio})`, 'warn', 4500);
+          finishSaleReset();
+        } else {
+          toast(err.message || 'No se pudo guardar la venta', 'error', 4500);
+        }
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Confirmar venta';
+      }
+    }
+
+    function finishSaleReset() {
+      state.cart = [];
+      $('cartNote').value = '';
+      $('mobileCartNote').value = '';
+      $('checkoutModal').classList.add('hidden');
+      renderAll();
+    }
+
+    /* ===================== TAB 2: HISTORIAL ===================== */
+    function renderHistory() {
+      const fDate = $('histDate').value;
+      const q = $('histSearch').value.trim().toLowerCase();
+      const showVoided = $('histShowVoided').checked;
+
+      // Agrupar por Folio
+      const byFolio = {};
+      state.ventas.forEach(v => {
+        if (!byFolio[v.folio]) {
+          byFolio[v.folio] = {
+            folio: v.folio,
+            fecha: v.fecha,
+            hora: v.hora,
+            cajero: v.cajero,
+            estado: v.estado,
+            pendingSync: Boolean(v.pendingSync),
+            items: [],
+            payments: [],
+            total: 0
+          };
+        }
+        byFolio[v.folio].items.push(v);
+        byFolio[v.folio].total = round2(byFolio[v.folio].total + (Number(v.subtotal) || (v.cantidad * v.precioReal)));
+        if (v.estado === 'Activa') byFolio[v.folio].estado = 'Activa';
+        if (v.pendingSync) byFolio[v.folio].pendingSync = true;
+      });
+      state.pagos.forEach(p => {
+        if (byFolio[p.folio]) byFolio[p.folio].payments.push(p);
+      });
+
+      const list = Object.values(byFolio)
+        .filter(t => {
+          if (fDate && t.fecha !== fDate) return false;
+          if (!showVoided && t.estado === 'Anulada') return false;
+          if (!q) return true;
+          return (
+            t.folio.toLowerCase().includes(q) ||
+            (t.cajero || '').toLowerCase().includes(q) ||
+            t.items.some(i => i.producto.toLowerCase().includes(q) || i.sku.toLowerCase().includes(q)) ||
+            t.payments.some(p => (p.receptor || '').toLowerCase().includes(q) || (p.metodo || '').toLowerCase().includes(q))
+          );
+        })
+        .sort((a, b) => (b.fecha + ' ' + b.hora + ' ' + b.folio).localeCompare(a.fecha + ' ' + a.hora + ' ' + a.folio));
+
+      if (!list.length) {
+        $('historyList').innerHTML = `<div class="card empty-state">Sin tickets para este filtro.</div>`;
+        return;
+      }
+
+      $('historyList').innerHTML = list.map(t => {
+        const expanded = Boolean(state.expandedFolios[t.folio]);
+        const badgeHtml = t.pendingSync
+          ? `<span class="badge badge-yellow">Pendiente subir</span>`
+          : t.estado === 'Anulada'
+          ? `<span class="badge badge-danger">Anulada</span>`
+          : `<span class="badge badge-ok">Activa</span>`;
+
+        return `
+          <div class="ticket-card">
+            <div class="ticket-head" data-toggle="${esc(t.folio)}">
+              <div>
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                  <strong>${esc(t.folio)}</strong> ${badgeHtml}
+                </div>
+                <div style="font-size:12px;color:var(--muted);font-weight:600;">${esc(t.fecha)} · ${esc(t.hora || '—')} · Cajero: ${esc(t.cajero || '—')}</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <strong style="font-size:18px;${t.estado === 'Anulada' ? 'text-decoration:line-through;opacity:.6;' : ''}">${money(t.total)}</strong>
+                <span>${expanded ? '▲' : '▼'}</span>
+              </div>
+            </div>
+            ${expanded ? `
+              <div class="ticket-body">
+                <div class="table-wrap" style="margin-top:8px;">
+                  <table>
+                    <thead><tr><th>SKU / Producto</th><th class="num">Cant.</th><th class="num">P. Real</th><th class="num">Subtotal</th></tr></thead>
+                    <tbody>
+                      ${t.items.map(i => `
+                        <tr>
+                          <td><strong>${esc(i.producto)}</strong><br><span style="font-size:11px;color:var(--muted);">${esc(i.sku)} · ${esc(i.propietario)}</span></td>
+                          <td class="num">${i.cantidad}</td>
+                          <td class="num">${money(i.precioReal)}</td>
+                          <td class="num">${money(i.subtotal !== undefined ? i.subtotal : i.cantidad * i.precioReal)}</td>
+                        </tr>
+                      `).join('')}
+                    </tbody>
+                  </table>
+                </div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;font-size:12px;">
+                  ${t.payments.map(p => `<span class="badge">${esc(p.metodo)}: ${money(p.monto)} → ${esc(p.receptor)}${p.referencia ? ' (' + esc(p.referencia) + ')' : ''}</span>`).join('')}
+                </div>
+                ${t.estado !== 'Anulada' ? `
+                  <div style="display:flex;justify-content:flex-end;">
+                    <button type="button" class="btn btn-sm btn-danger" data-void="${esc(t.folio)}">Anular ticket</button>
+                  </div>
+                ` : ''}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+
+      $('historyList').querySelectorAll('[data-toggle]').forEach(el => {
+        el.onclick = () => {
+          const f = el.dataset.toggle;
+          state.expandedFolios[f] = !state.expandedFolios[f];
+          renderHistory();
+        };
+      });
+      $('historyList').querySelectorAll('[data-void]').forEach(btn => {
+        btn.onclick = (e) => {
+          e.stopPropagation();
+          state.voidTargetFolio = btn.dataset.void;
+          $('voidFolioText').textContent = state.voidTargetFolio;
+          $('voidReason').value = '';
+          $('voidModal').classList.remove('hidden');
+        };
+      });
+    }
+
+    async function confirmVoidSale() {
+      const folio = state.voidTargetFolio;
+      if (!folio) return;
+      const motivo = $('voidReason').value.trim();
+
+      // Si era una venta offline aún no subida, eliminarla directamente de la cola
+      const offlineIdx = state.queue.findIndex(q => q.action === 'create_sale' && q.localFolio === folio);
+      if (offlineIdx !== -1) {
+        state.queue.splice(offlineIdx, 1);
+        saveQueue();
+        if (state.online && state.queue.length === 0) {
+          await syncAll(true);
+        } else {
+          loadCache();
+          reapplyOfflineOverlay();
+        }
+        $('voidModal').classList.add('hidden');
+        toast(`Ticket offline ${folio} cancelado antes de subir`, 'info');
+        renderAll();
+        return;
+      }
+
+      const payload = {
+        folio,
+        responsable: state.cajero,
+        motivo,
+        fecha: todayISO()
+      };
+
+      const btn = $('confirmVoidBtn');
+      btn.disabled = true;
+      try {
+        const res = await apiCall('void_sale', payload);
+        state.ventas.forEach(v => { if (v.folio === folio) v.estado = 'Anulada'; });
+        state.pagos.forEach(p => { if (p.folio === folio) p.estado = 'Anulada'; });
+        (res.inventarioUpdates || []).forEach(u => {
+          const p = state.inventario.find(x => x.sku === u.sku);
+          if (p) p.stock = u.stock;
+        });
+        (res.newMovimientos || []).forEach(m => state.movimientos.push(m));
+        saveCache();
+        toast(`Ticket ${folio} anulado correctamente`, 'ok');
+      } catch (err) {
+        if (err.code === 'NETWORK') {
+          state.queue.push({
+            id: genUUID(),
+            action: 'void_sale',
+            createdAt: new Date().toISOString(),
+            payload,
+            lastError: err.message,
+            lastErrorCode: 'NETWORK'
+          });
+          saveQueue();
+          loadCache();
+          reapplyOfflineOverlay();
+          toast('Sin red: anulación agregada a la cola offline', 'warn');
+        } else {
+          toast(err.message || 'No se pudo anular el ticket', 'error');
+        }
+      } finally {
+        btn.disabled = false;
+        $('voidModal').classList.add('hidden');
+        renderAll();
+      }
+    }
+
+    /* ===================== TAB 3: INVENTARIO / MOVIMIENTOS ===================== */
+    function renderInventario() {
+      const activos = state.inventario.filter(p => p.activo !== false);
+      const totalPzas = activos.reduce((s, p) => s + (Number(p.stock) || 0), 0);
+      const bajos = activos.filter(p => Number(p.stock) <= Number(p.stockMin || 1)).length;
+      const sinCosto = activos.filter(p => p.costo === null || p.costo === undefined).length;
+
+      $('invKpis').innerHTML = `
+        <div class="kpi-card"><span class="kpi-label">SKUs activos</span><span class="kpi-val">${activos.length}</span></div>
+        <div class="kpi-card"><span class="kpi-label">Piezas totales</span><span class="kpi-val">${totalPzas}</span></div>
+        <div class="kpi-card"><span class="kpi-label">Stock bajo/cero</span><span class="kpi-val">${bajos}</span></div>
+        <div class="kpi-card"><span class="kpi-label">Costo pendiente</span><span class="kpi-val">${sinCosto}</span></div>
+      `;
+
+      const filters = ['Todos', 'Stock bajo', 'Agotados', 'Costo pendiente', 'Precio pendiente', 'Inactivos'];
+      $('invFilterChips').innerHTML = filters.map(f =>
+        `<button type="button" class="chip ${state.invFilter === f ? 'active' : ''}" data-if="${esc(f)}">${esc(f)}</button>`
+      ).join('');
+      $('invFilterChips').querySelectorAll('.chip').forEach(b => {
+        b.onclick = () => { state.invFilter = b.dataset.if; renderInventario(); };
+      });
+
+      const q = $('invSearch').value.trim().toLowerCase();
+      const rows = state.inventario.filter(p => {
+        if (state.invFilter === 'Stock bajo' && !(p.activo !== false && p.stock > 0 && p.stock <= p.stockMin)) return false;
+        if (state.invFilter === 'Agotados' && !(p.activo !== false && p.stock <= 0)) return false;
+        if (state.invFilter === 'Costo pendiente' && !(p.costo === null || p.costo === undefined)) return false;
+        if (state.invFilter === 'Precio pendiente' && !(p.precio === null || p.precio === undefined)) return false;
+        if (state.invFilter === 'Inactivos' && p.activo !== false) return false;
+        if (!q) return true;
+        return (
+          p.sku.toLowerCase().includes(q) ||
+          p.nombre.toLowerCase().includes(q) ||
+          (p.franquicia || '').toLowerCase().includes(q) ||
+          (p.propietario || '').toLowerCase().includes(q)
+        );
+      });
+
+      $('invTableWrap').innerHTML = rows.length ? `
+        <table>
+          <thead>
+            <tr>
+              <th>SKU</th><th>Producto</th><th class="num">Stock</th><th class="num">Costo</th><th class="num">Precio</th><th>Propietario</th><th>Acción</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.map(p => `
+              <tr>
+                <td><strong>${esc(p.sku)}</strong></td>
+                <td><strong>${esc(p.nombre)}</strong><br><span style="font-size:11px;color:var(--muted);">${esc(p.categoria)} · ${esc(p.franquicia || '—')}</span></td>
+                <td class="num">${p.stock <= 0 ? `<span class="badge badge-danger">0</span>` : p.stock}</td>
+                <td class="num">${p.costo === null ? '<span class="badge badge-warn">Pend.</span>' : money(p.costo)}</td>
+                <td class="num">${p.precio === null ? '<span class="badge badge-danger">Pend.</span>' : money(p.precio)}</td>
+                <td>${ownerBadge(p.propietario)}</td>
+                <td><button type="button" class="btn btn-sm" data-edit="${esc(p.sku)}">Editar</button></td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      ` : `<div class="empty-state">No hay productos con ese filtro.</div>`;
+
+      $('invTableWrap').querySelectorAll('[data-edit]').forEach(b => {
+        b.onclick = () => openProductModal(b.dataset.edit);
+      });
+    }
+
+    function openProductModal(sku = null) {
+      state.editingSku = sku;
+      const isNew = !sku;
+      $('prodModalTitle').textContent = isNew ? 'Nuevo producto' : `Editar ${sku}`;
+      $('pmMotivoWrap').classList.toggle('hidden', isNew);
+      $('pmMotivo').value = '';
+
+      if (isNew) {
+        $('pmSku').value = 'Auto (TTS-NNN)';
+        $('pmActivo').value = 'true';
+        $('pmNombre').value = '';
+        $('pmStock').value = 1;
+        $('pmStockMin').value = 1;
+        $('pmCosto').value = '';
+        $('pmPrecio').value = '';
+        $('pmCategoria').value = (state.config.categorias || [])[0] || 'Llavero peluche';
+        $('pmPropietario').value = state.cajero;
+        $('pmFranquicia').value = '';
+        $('pmNotas').value = '';
+      } else {
+        const p = state.inventario.find(x => x.sku === sku);
+        if (!p) return;
+        $('pmSku').value = p.sku;
+        $('pmActivo').value = p.activo === false ? 'false' : 'true';
+        $('pmNombre').value = p.nombre;
+        $('pmStock').value = p.stock;
+        $('pmStockMin').value = p.stockMin !== undefined ? p.stockMin : 1;
+        $('pmCosto').value = p.costo === null ? '' : p.costo;
+        $('pmPrecio').value = p.precio === null ? '' : p.precio;
+        $('pmCategoria').value = p.categoria;
+        $('pmPropietario').value = p.propietario;
+        $('pmFranquicia').value = p.franquicia || '';
+        $('pmNotas').value = p.notas || '';
+      }
+      $('productModal').classList.remove('hidden');
+    }
+
+    async function saveProduct() {
+      const isNew = !state.editingSku;
+      const product = {
+        sku: isNew ? '' : state.editingSku,
+        nombre: $('pmNombre').value.trim(),
+        stock: parseInt($('pmStock').value, 10),
+        stockMin: parseInt($('pmStockMin').value, 10) || 1,
+        costo: $('pmCosto').value.trim() === '' ? '' : parseFloat($('pmCosto').value),
+        precio: $('pmPrecio').value.trim() === '' ? '' : parseFloat($('pmPrecio').value),
+        categoria: $('pmCategoria').value,
+        propietario: $('pmPropietario').value,
+        franquicia: $('pmFranquicia').value.trim(),
+        activo: $('pmActivo').value === 'true',
+        notas: $('pmNotas').value.trim()
+      };
+      if (!product.nombre) { toast('El nombre es obligatorio', 'warn'); return; }
+      if (!isFinite(product.stock) || product.stock < 0) { toast('Stock inválido', 'warn'); return; }
+
+      const btn = $('saveProductBtn');
+      btn.disabled = true;
+      try {
+        const res = await apiCall('save_product', {
+          isNew,
+          product,
+          responsable: state.cajero,
+          motivo: $('pmMotivo').value.trim(),
+          fecha: todayISO()
+        });
+        if (isNew) state.inventario.push(res.product);
+        else {
+          const idx = state.inventario.findIndex(x => x.sku === res.product.sku);
+          if (idx !== -1) state.inventario[idx] = res.product;
+        }
+        if (res.newMovimiento) state.movimientos.push(res.newMovimiento);
+        saveCache();
+        populateDynamicSelects();
+        $('productModal').classList.add('hidden');
+        renderAll();
+        toast(`${res.product.sku} guardado en Inventario`, 'ok');
+      } catch (err) {
+        toast(err.message || 'No se pudo guardar el producto (requiere conexión)', 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function renderMovimientos() {
+      const list = state.movimientos.slice().reverse();
+      $('movTableWrap').innerHTML = list.length ? `
+        <table>
+          <thead><tr><th>ID</th><th>Fecha</th><th>SKU</th><th>Tipo</th><th class="num">Delta</th><th>Resp.</th><th>Motivo</th></tr></thead>
+          <tbody>
+            ${list.map(m => `
+              <tr>
+                <td><strong>${esc(m.idMov)}</strong></td>
+                <td>${esc(m.fecha)}</td>
+                <td>${esc(m.sku)}</td>
+                <td><span class="badge ${m.deltaCant > 0 ? 'badge-ok' : 'badge-warn'}">${esc(m.tipo)}</span></td>
+                <td class="num"><strong>${m.deltaCant > 0 ? '+' + m.deltaCant : m.deltaCant}</strong></td>
+                <td>${esc(m.responsable)}</td>
+                <td>${esc(m.motivo || '—')}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      ` : `<div class="empty-state">Aún no hay movimientos registrados.</div>`;
+    }
+
+    async function saveMovement() {
+      const sku = $('movSku').value;
+      const tipo = $('movTipo').value;
+      const deltaCant = parseInt($('movDelta').value, 10);
+      const costoRaw = $('movCosto').value.trim();
+      const motivo = $('movMotivo').value.trim();
+      if (!sku || !isFinite(deltaCant) || deltaCant === 0) {
+        toast('Selecciona SKU y cantidad distinta de 0', 'warn');
+        return;
+      }
+
+      const btn = $('saveMovBtn');
+      btn.disabled = true;
+      try {
+        const res = await apiCall('create_movement', {
+          sku, tipo, deltaCant,
+          costoUnit: costoRaw === '' ? '' : parseFloat(costoRaw),
+          responsable: state.cajero,
+          motivo,
+          fecha: todayISO()
+        });
+        const p = state.inventario.find(x => x.sku === res.inventarioUpdate.sku);
+        if (p) p.stock = res.inventarioUpdate.stock;
+        if (res.newMovimiento) state.movimientos.push(res.newMovimiento);
+        saveCache();
+        $('movDelta').value = '';
+        $('movCosto').value = '';
+        $('movMotivo').value = '';
+        populateDynamicSelects();
+        renderAll();
+        toast(`Movimiento ${res.newMovimiento.idMov} registrado`, 'ok');
+      } catch (err) {
+        toast(err.message || 'No se pudo registrar el movimiento', 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    /* ===================== TAB 4: CORTE (BLOQUES A–F) ===================== */
+    function computeCorte() {
+      const start = $('corteStart').value || todayISO();
+      const end = $('corteEnd').value || todayISO();
+
+      const activeVentas = state.ventas.filter(v => v.estado !== 'Anulada' && v.fecha >= start && v.fecha <= end);
+      const activePagos = state.pagos.filter(p => p.estado !== 'Anulada' && p.fecha >= start && p.fecha <= end);
+
+      const ventasBrutas = round2(activeVentas.reduce((s, v) => s + (Number(v.subtotal) || (v.cantidad * v.precioReal)), 0));
+      const cobradoTotal = round2(activePagos.reduce((s, p) => s + (Number(p.monto) || 0), 0));
+      const piezas = activeVentas.reduce((s, v) => s + (Number(v.cantidad) || 0), 0);
+      const foliosSet = new Set(activeVentas.map(v => v.folio));
+      const tickets = foliosSet.size;
+      let gananciaConocida = 0;
+      let lineasSinCosto = 0;
+      let ventaCostoPend = 0;
+
+      activeVentas.forEach(v => {
+        const sub = Number(v.subtotal) || (v.cantidad * v.precioReal);
+        if (v.costoUnit === null || v.costoUnit === undefined || v.costoUnit === '') {
+          lineasSinCosto++;
+          ventaCostoPend += sub;
+        } else {
+          gananciaConocida += round2((Number(v.precioReal) - Number(v.costoUnit)) * Number(v.cantidad));
+        }
+      });
+      gananciaConocida = round2(gananciaConocida);
+      ventaCostoPend = round2(ventaCostoPend);
+      const ticketPromedio = tickets > 0 ? round2(ventasBrutas / tickets) : 0;
+
+      // Bloque B: por método
+      const metodos = state.config.metodosPago || ['Efectivo', 'Tarjeta', 'Transferencia'];
+      const sysByMetodo = {};
+      metodos.forEach(m => { sysByMetodo[m] = 0; });
+      activePagos.forEach(p => { sysByMetodo[p.metodo] = round2((sysByMetodo[p.metodo] || 0) + (Number(p.monto) || 0)); });
+
+      // Bloque C: por propietario
+      const owners = state.config.propietarios || ['Aldo', 'Alonso', 'Luis', 'Alonso / Aldo', 'Todos'];
+      const byOwner = {};
+      owners.forEach(o => { byOwner[o] = { piezas: 0, ventas: 0, costo: 0, ganancia: 0 }; });
+      activeVentas.forEach(v => {
+        const o = v.propietario || 'Aldo';
+        if (!byOwner[o]) byOwner[o] = { piezas: 0, ventas: 0, costo: 0, ganancia: 0 };
+        const sub = round2(Number(v.subtotal) || (v.cantidad * v.precioReal));
+        byOwner[o].piezas += Number(v.cantidad) || 0;
+        byOwner[o].ventas = round2(byOwner[o].ventas + sub);
+        if (v.costoUnit !== null && v.costoUnit !== undefined && v.costoUnit !== '') {
+          const c = round2(Number(v.costoUnit) * Number(v.cantidad));
+          byOwner[o].costo = round2(byOwner[o].costo + c);
+          byOwner[o].ganancia = round2(byOwner[o].ganancia + (sub - c));
+        }
+      });
+
+      // Bloque E: Matriz Receptor × Método
+      const receptores = state.config.receptores || ['Caja Stand', 'Aldo', 'Alonso', 'Luis'];
+      const matrix = {};
+      receptores.forEach(r => {
+        matrix[r] = { total: 0 };
+        metodos.forEach(m => { matrix[r][m] = 0; });
+      });
+      activePagos.forEach(p => {
+        if (!matrix[p.receptor]) {
+          matrix[p.receptor] = { total: 0 };
+          metodos.forEach(m => { matrix[p.receptor][m] = 0; });
+        }
+        matrix[p.receptor][p.metodo] = round2((matrix[p.receptor][p.metodo] || 0) + (Number(p.monto) || 0));
+        matrix[p.receptor].total = round2(matrix[p.receptor].total + (Number(p.monto) || 0));
+      });
+
+      // Bloque D: Liquidación final por socio (Aldo, Alonso, Luis, Caja Stand)
+      const socios = ['Aldo', 'Alonso', 'Luis'];
+      const leCorresponde = { Aldo: 0, Alonso: 0, Luis: 0, 'Caja Stand': 0 };
+      const splits = state.config.splits || {};
+      const defaultSplits = {
+        Aldo: { Aldo: 1, Alonso: 0, Luis: 0 },
+        Alonso: { Aldo: 0, Alonso: 1, Luis: 0 },
+        Luis: { Aldo: 0, Alonso: 0, Luis: 1 },
+        'Alonso / Aldo': { Aldo: 0.5, Alonso: 0.5, Luis: 0 },
+        Todos: { Aldo: 1/3, Alonso: 1/3, Luis: 1/3 }
+      };
+
+      activeVentas.forEach(v => {
+        const sub = round2(Number(v.subtotal) || (v.cantidad * v.precioReal));
+        const sp = splits[v.propietario] || defaultSplits[v.propietario] || { Aldo: 1, Alonso: 0, Luis: 0 };
+        socios.forEach(s => {
+          leCorresponde[s] = round2(leCorresponde[s] + sub * (Number(sp[s]) || 0));
+        });
+      });
+
+      const sumSocios = round2(socios.reduce((acc, s) => acc + leCorresponde[s], 0));
+      const ajusteCentavos = round2(ventasBrutas - sumSocios);
+
+      // Bloque F: Fondo fijo Caja Stand
+      const fondo = round2(Number(state.config.fondoInicialCaja) || 600);
+      const cajaEfectivo = matrix['Caja Stand'] ? (matrix['Caja Stand']['Efectivo'] || 0) : 0;
+      const fueraCajaEfectivo = round2(socios.reduce((acc, s) => acc + ((matrix[s] && matrix[s]['Efectivo']) || 0), 0));
+      const totalEsperadoCaja = round2(fondo + cajaEfectivo);
+      const cashCounted = state.corteInputs.efectivoContadoTotal;
+      const ventaNetaEfectivo = cashCounted === null || cashCounted === '' || cashCounted === undefined
+        ? null
+        : round2(Number(cashCounted) - fondo);
+      const difCajaStand = ventaNetaEfectivo === null ? null : round2(Number(cashCounted) - totalEsperadoCaja);
+
+      return {
+        start, end, ventasBrutas, cobradoTotal, difVP: round2(ventasBrutas - cobradoTotal),
+        piezas, tickets, gananciaConocida, lineasSinCosto, ventaCostoPend, ticketPromedio,
+        metodos, sysByMetodo, owners, byOwner, receptores, matrix, socios, leCorresponde, ajusteCentavos,
+        fondo, cajaEfectivo, fueraCajaEfectivo, totalEsperadoCaja, cashCounted, ventaNetaEfectivo, difCajaStand
+      };
+    }
+
+    function renderCorte() {
+      const c = computeCorte();
+
+      $('corteBloqueA').innerHTML = `
+        <div class="kpi-card"><span class="kpi-label">Ventas brutas</span><span class="kpi-val">${money(c.ventasBrutas)}</span></div>
+        <div class="kpi-card"><span class="kpi-label">Cobrado (Pagos)</span><span class="kpi-val">${money(c.cobradoTotal)}</span></div>
+        <div class="kpi-card"><span class="kpi-label">Ganancia conocida</span><span class="kpi-val">${money(c.gananciaConocida)}</span></div>
+        <div class="kpi-card"><span class="kpi-label">Tickets / Piezas</span><span class="kpi-val">${c.tickets} / ${c.piezas}</span></div>
+        <div class="kpi-card"><span class="kpi-label">Dif. Ventas vs Pagos</span><span class="kpi-val">${money(c.difVP)}</span></div>
+        <div class="kpi-card"><span class="kpi-label">Ticket promedio</span><span class="kpi-val">${money(c.ticketPromedio)}</span></div>
+        <div class="kpi-card"><span class="kpi-label">Líneas sin costo</span><span class="kpi-val">${c.lineasSinCosto}</span></div>
+        <div class="kpi-card"><span class="kpi-label">Venta costo pend.</span><span class="kpi-val">${money(c.ventaCostoPend)}</span></div>
+      `;
+
+      // Bloque F
+      const stF = c.difCajaStand === null
+        ? `<span class="badge">Pendiente</span>`
+        : Math.abs(c.difCajaStand) < 0.01
+        ? `<span class="badge badge-ok">Cuadrado</span>`
+        : c.difCajaStand > 0
+        ? `<span class="badge badge-blue">Sobrante</span>`
+        : `<span class="badge badge-danger">Faltante</span>`;
+
+      $('corteBloqueF').innerHTML = `
+        <table>
+          <thead><tr><th>Concepto</th><th class="num">Monto</th><th>Nota</th></tr></thead>
+          <tbody>
+            <tr><td>Fondo inicial fijo</td><td class="num"><strong>${money(c.fondo)}</strong></td><td>Se aparta para cambio</td></tr>
+            <tr><td>Efectivo en Caja Stand</td><td class="num">${money(c.cajaEfectivo)}</td><td>Cruce Bloque E</td></tr>
+            <tr><td><strong>Total esperado en caja</strong></td><td class="num"><strong>${money(c.totalEsperadoCaja)}</strong></td><td>Fondo + efectivo</td></tr>
+            <tr><td>Venta neta efectivo (sin fondo)</td><td class="num"><strong>${c.ventaNetaEfectivo === null ? '—' : money(c.ventaNetaEfectivo)}</strong></td><td>Pasa auto a Bloque B</td></tr>
+            <tr><td>Diferencia Caja Stand</td><td class="num"><strong>${c.difCajaStand === null ? '—' : money(c.difCajaStand)}</strong></td><td>${stF}</td></tr>
+          </tbody>
+        </table>
+      `;
+      if (document.activeElement !== $('corteCashTotal')) {
+        $('corteCashTotal').value = c.cashCounted === null || c.cashCounted === undefined ? '' : c.cashCounted;
+      }
+      if (c.fueraCajaEfectivo > 0) {
+        $('corteCashNote').classList.remove('hidden');
+        $('corteCashNote').textContent = `Nota: hay ${money(c.fueraCajaEfectivo)} cobrados en efectivo fuera de Caja Stand (en manos de socios). Por eso Bloque B puede mostrar diferencia frente a Caja Stand.`;
+      } else {
+        $('corteCashNote').classList.add('hidden');
+      }
+
+      // Bloque B
+      const realMap = {
+        Efectivo: c.ventaNetaEfectivo,
+        Tarjeta: state.corteInputs.tarjetaReal,
+        Transferencia: state.corteInputs.transferenciaReal
+      };
+      let totalReal = 0;
+      let anyReal = false;
+      $('corteBloqueB').innerHTML = `
+        <table>
+          <thead><tr><th>Método</th><th class="num">Sistema</th><th class="num">Real / Banco</th><th class="num">Dif.</th><th>Estado</th></tr></thead>
+          <tbody>
+            ${c.metodos.map(m => {
+              const sys = c.sysByMetodo[m] || 0;
+              const real = realMap[m];
+              const isAuto = m === 'Efectivo';
+              let diffHtml = '—';
+              let status = `<span class="badge">Pendiente</span>`;
+              if (real !== null && real !== undefined && real !== '') {
+                anyReal = true;
+                totalReal = round2(totalReal + Number(real));
+                const d = round2(Number(real) - sys);
+                diffHtml = money(d);
+                status = Math.abs(d) < 0.01 ? `<span class="badge badge-ok">Cuadrado</span>` : d > 0 ? `<span class="badge badge-blue">Sobrante</span>` : `<span class="badge badge-danger">Faltante</span>`;
+              }
+              return `
+                <tr>
+                  <td><strong>${esc(m)}</strong>${isAuto ? '<br><span style="font-size:10.5px;color:var(--muted);">Auto desde Bloque F</span>' : ''}</td>
+                  <td class="num">${money(sys)}</td>
+                  <td class="num">${isAuto
+                    ? `<strong>${real === null ? '—' : money(real)}</strong>`
+                    : `<input type="number" step="0.01" class="price-inline" data-breal="${esc(m)}" value="${real === null || real === undefined ? '' : real}" placeholder="Capturar" />`
+                  }</td>
+                  <td class="num">${diffHtml}</td>
+                  <td>${status}</td>
+                </tr>
+              `;
+            }).join('')}
+            <tr class="row-total">
+              <td>TOTAL</td>
+              <td class="num">${money(c.cobradoTotal)}</td>
+              <td class="num">${anyReal ? money(totalReal) : '—'}</td>
+              <td class="num">${anyReal ? money(totalReal - c.cobradoTotal) : '—'}</td>
+              <td></td>
+            </tr>
+          </tbody>
+        </table>
+      `;
+      $('corteBloqueB').querySelectorAll('[data-breal]').forEach(inp => {
+        inp.oninput = () => {
+          const val = inp.value.trim() === '' ? null : parseFloat(inp.value);
+          if (inp.dataset.breal === 'Tarjeta') state.corteInputs.tarjetaReal = val;
+          if (inp.dataset.breal === 'Transferencia') state.corteInputs.transferenciaReal = val;
+          saveLocalCorteInputs();
+          renderCorte();
+        };
+      });
+
+      const cardSys = c.sysByMetodo['Tarjeta'] || 0;
+      const feeRate = Number(state.config.comisionTarjeta) || 0;
+      $('corteCardFeeNote').textContent = cardSys > 0
+        ? `Estimación comisión tarjeta (${(feeRate * 100).toFixed(1)}%): −${money(round2(cardSys * feeRate))} sobre ${money(cardSys)} (neto esperado en banco: ${money(round2(cardSys * (1 - feeRate)))}).`
+        : `Comisión tarjeta configurada: ${(feeRate * 100).toFixed(1)}%.`;
+
+      // Bloque C
+      $('corteBloqueC').innerHTML = `
+        <table>
+          <thead><tr><th>Propietario</th><th class="num">Piezas</th><th class="num">Ventas</th><th class="num">Costo con.</th><th class="num">Ganancia con.</th></tr></thead>
+          <tbody>
+            ${c.owners.map(o => {
+              const d = c.byOwner[o] || { piezas: 0, ventas: 0, costo: 0, ganancia: 0 };
+              return `
+                <tr>
+                  <td>${ownerBadge(o)}</td>
+                  <td class="num">${d.piezas}</td>
+                  <td class="num">${money(d.ventas)}</td>
+                  <td class="num">${money(d.costo)}</td>
+                  <td class="num">${money(d.ganancia)}</td>
+                </tr>
+              `;
+            }).join('')}
+            <tr class="row-total">
+              <td>TOTAL</td>
+              <td class="num">${c.piezas}</td>
+              <td class="num">${money(c.ventasBrutas)}</td>
+              <td class="num">${money(Object.values(c.byOwner).reduce((a, b) => a + b.costo, 0))}</td>
+              <td class="num">${money(c.gananciaConocida)}</td>
+            </tr>
+          </tbody>
+        </table>
+      `;
+
+      const maxSales = Math.max(1, ...c.owners.map(o => (c.byOwner[o] && c.byOwner[o].ventas) || 0));
+      $('corteOwnerBars').innerHTML = c.owners.map(o => {
+        const val = (c.byOwner[o] && c.byOwner[o].ventas) || 0;
+        const pct = Math.round((val / maxSales) * 100);
+        const bg = o === 'Aldo' ? 'var(--aldo)' : o === 'Alonso' ? 'var(--alonso)' : o === 'Todos' ? 'var(--todos)' : o === 'Alonso / Aldo' ? 'linear-gradient(90deg,var(--aldo),var(--alonso))' : '#d9d9d9';
+        return `
+          <div class="bar-row">
+            <div class="bar-meta"><span>${esc(o)}</span><span>${money(val)}</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${bg};"></div></div>
+          </div>
+        `;
+      }).join('');
+
+      // Bloque D
+      const liqRows = [...c.socios, 'Caja Stand'];
+      $('corteBloqueD').innerHTML = `
+        <table>
+          <thead><tr><th>Socio / Caja</th><th class="num">Corresponde</th><th class="num">Ya cobró</th><th class="num">Balance</th><th>Acción</th></tr></thead>
+          <tbody>
+            ${liqRows.map(s => {
+              const cor = c.leCorresponde[s] || 0;
+              const ya = c.matrix[s] ? c.matrix[s].total : 0;
+              const bal = round2(cor - ya);
+              const act = Math.abs(bal) < 0.01
+                ? `<span class="badge badge-ok">Saldado</span>`
+                : bal > 0
+                ? `<span class="badge badge-blue">Recibe ${money(bal)}</span>`
+                : `<span class="badge badge-pink">Entrega ${money(Math.abs(bal))}</span>`;
+              return `
+                <tr>
+                  <td><strong>${esc(s)}</strong></td>
+                  <td class="num">${money(cor)}</td>
+                  <td class="num">${money(ya)}</td>
+                  <td class="num">${money(bal)}</td>
+                  <td>${act}</td>
+                </tr>
+              `;
+            }).join('')}
+            <tr>
+              <td><em>Ajuste centavos</em></td>
+              <td class="num">${money(c.ajusteCentavos)}</td>
+              <td class="num">—</td>
+              <td class="num">—</td>
+              <td><span class="badge">${Math.abs(c.ajusteCentavos) <= 0.05 ? 'OK' : 'Revisar'}</span></td>
+            </tr>
+          </tbody>
+        </table>
+      `;
+
+      // Bloque E
+      $('corteBloqueE').innerHTML = `
+        <table>
+          <thead><tr><th>Receptor</th>${c.metodos.map(m => `<th class="num">${esc(m)}</th>`).join('')}<th class="num">Total cobrado</th></tr></thead>
+          <tbody>
+            ${c.receptores.map(r => {
+              const mRow = c.matrix[r] || {};
+              return `
+                <tr>
+                  <td><strong>${esc(r)}</strong></td>
+                  ${c.metodos.map(m => `<td class="num">${money(mRow[m] || 0)}</td>`).join('')}
+                  <td class="num"><strong>${money(mRow.total || 0)}</strong></td>
+                </tr>
+              `;
+            }).join('')}
+            <tr class="row-total">
+              <td>TOTAL</td>
+              ${c.metodos.map(m => `<td class="num">${money(c.sysByMetodo[m] || 0)}</td>`).join('')}
+              <td class="num">${money(c.cobradoTotal)}</td>
+            </tr>
+          </tbody>
+        </table>
+      `;
+    }
+
+    async function saveArqueoToSheets() {
+      const btn = $('saveArqueoBtn');
+      btn.disabled = true;
+      try {
+        await apiCall('save_arqueo', {
+          fechaInicio: $('corteStart').value,
+          fechaFin: $('corteEnd').value,
+          efectivoContadoTotal: state.corteInputs.efectivoContadoTotal === null ? '' : state.corteInputs.efectivoContadoTotal,
+          tarjetaReal: state.corteInputs.tarjetaReal === null ? '' : state.corteInputs.tarjetaReal,
+          transferenciaReal: state.corteInputs.transferenciaReal === null ? '' : state.corteInputs.transferenciaReal
+        });
+        localStorage.removeItem(STORAGE_KEYS.CORTE_LOCAL);
+        saveCache();
+        toast('Arqueo guardado en la pestaña Corte', 'ok');
+      } catch (err) {
+        toast(err.message || 'No se pudo guardar el arqueo', 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function copyWhatsappSummary() {
+      const c = computeCorte();
+      const lines = [
+        `*Corte Tony Tony Shop* (${c.start === c.end ? c.start : c.start + ' al ' + c.end})`,
+        `Ventas brutas: ${money(c.ventasBrutas)} (${c.tickets} tickets, ${c.piezas} pzas)`,
+        `Ganancia conocida: ${money(c.gananciaConocida)}${c.lineasSinCosto ? ` (${c.lineasSinCosto} línea(s) sin costo)` : ''}`,
+        '',
+        '*Cobrado por método:*',
+        ...c.metodos.map(m => `• ${m}: ${money(c.sysByMetodo[m] || 0)}`),
+        '',
+        `*Caja Stand (Fondo fijo ${money(c.fondo)}):*`,
+        `• Esperado en caja: ${money(c.totalEsperadoCaja)}`,
+        c.cashCounted !== null && c.cashCounted !== undefined && c.cashCounted !== ''
+          ? `• Contado total: ${money(c.cashCounted)} → Venta neta: ${money(c.ventaNetaEfectivo)} (Dif: ${money(c.difCajaStand)})`
+          : '• Contado total: pendiente',
+        `• Recuerda apartar los ${money(c.fondo)} para cambio.`,
+        '',
+        '*Liquidación final:*',
+        ...['Aldo', 'Alonso', 'Luis', 'Caja Stand'].map(s => {
+          const cor = c.leCorresponde[s] || 0;
+          const ya = c.matrix[s] ? c.matrix[s].total : 0;
+          const bal = round2(cor - ya);
+          const lbl = Math.abs(bal) < 0.01 ? 'Saldado' : bal > 0 ? `Recibe ${money(bal)}` : `Entrega ${money(Math.abs(bal))}`;
+          return `• ${s}: ${lbl}`;
+        })
+      ];
+      const text = lines.join('\n');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => toast('Resumen copiado para WhatsApp', 'ok'));
+      } else {
+        prompt('Copia el resumen:', text);
+      }
+    }
+
+    /* ===================== TAB 5: SYNC & CONFIG ===================== */
+    function renderSyncTab() {
+      $('syncSheetName').textContent = state.spreadsheetName || 'Inventario Tony Chop';
+      $('syncLastAt').textContent = state.lastSyncAt || 'Nunca';
+      $('syncApiUrlView').textContent = state.apiUrl || '—';
+      $('syncTzView').textContent = state.timezone || 'America/Mexico_City';
+
+      const sp = state.config.splits || {};
+      const keys = Object.keys(sp);
+      $('cfgSplitsTable').innerHTML = keys.length ? `
+        <table>
+          <thead><tr><th>Propietario</th><th class="num">Aldo</th><th class="num">Alonso</th><th class="num">Luis</th></tr></thead>
+          <tbody>
+            ${keys.map(k => `
+              <tr>
+                <td>${ownerBadge(k)}</td>
+                <td class="num">${((Number(sp[k].Aldo) || 0) * 100).toFixed(1)}%</td>
+                <td class="num">${((Number(sp[k].Alonso) || 0) * 100).toFixed(1)}%</td>
+                <td class="num">${((Number(sp[k].Luis) || 0) * 100).toFixed(1)}%</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      ` : '';
+
+      renderQueue();
+    }
+
+    function renderQueue() {
+      $('queueCountBadge').textContent = String(state.queue.length);
+      if (!state.queue.length) {
+        $('queueList').innerHTML = `<div class="alert-box alert-ok">Cola limpia — todo está sincronizado con Google Sheets.</div>`;
+        return;
+      }
+
+      $('queueList').innerHTML = state.queue.map((q, idx) => `
+        <div class="card-sm" style="margin-bottom:8px;background:#FFF8D6;display:flex;flex-direction:column;gap:6px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <strong>${esc(q.action)} ${q.localFolio ? '· ' + esc(q.localFolio) : (q.payload.folio ? '· ' + esc(q.payload.folio) : '')}</strong>
+            <span class="badge ${q.lastErrorCode === 'NETWORK' ? 'badge-warn' : 'badge-danger'}">${esc(q.lastErrorCode || 'PENDIENTE')}</span>
+          </div>
+          <div style="font-size:12px;font-weight:600;color:var(--muted);">${esc(q.lastError || '')}</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            ${q.action === 'create_sale' && q.lastErrorCode === 'OUT_OF_STOCK'
+              ? `<button type="button" class="btn btn-sm btn-yellow" data-qforce="${idx}">Subir (permitir stock neg.)</button>`
+              : ''}
+            <button type="button" class="btn btn-sm btn-danger" data-qdel="${idx}">Descartar</button>
+          </div>
+        </div>
+      `).join('');
+
+      $('queueList').querySelectorAll('[data-qforce]').forEach(b => b.onclick = async () => {
+        const i = Number(b.dataset.qforce);
+        state.queue[i].payload.allowNegative = true;
+        saveQueue();
+        await flushQueue(false);
+      });
+      $('queueList').querySelectorAll('[data-qdel]').forEach(b => b.onclick = () => {
+        const i = Number(b.dataset.qdel);
+        if (confirm('¿Seguro que quieres descartar esta operación pendiente? No se subirá a Google Sheets.')) {
+          state.queue.splice(i, 1);
+          saveQueue();
+          renderAll();
+        }
+      });
+    }
+
+    async function saveConfigParams() {
+      const comPct = parseFloat($('cfgComision').value);
+      const fondo = parseFloat($('cfgFondo').value);
+      if (!isFinite(comPct) || comPct < 0 || comPct > 25) { toast('Comisión inválida (0 a 25%)', 'warn'); return; }
+      if (!isFinite(fondo) || fondo < 0) { toast('Fondo inválido', 'warn'); return; }
+
+      const btn = $('saveCfgBtn');
+      btn.disabled = true;
+      try {
+        await apiCall('update_config_param', { key: 'comisionTarjeta', value: Number((comPct / 100).toFixed(4)) });
+        const res = await apiCall('update_config_param', { key: 'fondoInicialCaja', value: round2(fondo) });
+        if (res.config) state.config = res.config;
+        saveCache();
+        renderAll();
+        toast('Config actualizada en Google Sheets', 'ok');
+      } catch (err) {
+        toast(err.message || 'No se pudo actualizar Config', 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function exportCSV(kind) {
+      let headers = [];
+      let rows = [];
+      if (kind === 'inventario') {
+        headers = ['SKU','Nombre','Stock','Costo','Precio','Categoría','Franquicia','Propietario','Stock_Min','Activo','Notas'];
+        rows = state.inventario.map(p => [p.sku, p.nombre, p.stock, p.costo ?? '', p.precio ?? '', p.categoria, p.franquicia, p.propietario, p.stockMin, p.activo ? 'TRUE' : 'FALSE', p.notas]);
+      } else if (kind === 'ventas') {
+        headers = ['Id_Linea','Folio','Fecha','Hora','SKU','Producto','Cantidad','Costo_Unit','Precio_Lista','Precio_Real','Propietario','Cajero','Estado','Notas','Subtotal','Ganancia'];
+        rows = state.ventas.map(v => [v.idLinea, v.folio, v.fecha, v.hora, v.sku, v.producto, v.cantidad, v.costoUnit ?? '', v.precioLista ?? '', v.precioReal, v.propietario, v.cajero, v.estado, v.notas, v.subtotal ?? '', v.ganancia ?? '']);
+      } else if (kind === 'pagos') {
+        headers = ['Id_Pago','Folio','Fecha','Metodo','Monto','Receptor','Referencia','Estado','Idempotency_Key'];
+        rows = state.pagos.map(p => [p.idPago, p.folio, p.fecha, p.metodo, p.monto, p.receptor, p.referencia, p.estado, p.idempotencyKey]);
+      } else if (kind === 'movimientos') {
+        headers = ['Id_Mov','Fecha','SKU','Tipo','Delta_Cant','Costo_Unit','Responsable','Motivo'];
+        rows = state.movimientos.map(m => [m.idMov, m.fecha, m.sku, m.tipo, m.deltaCant, m.costoUnit ?? '', m.responsable, m.motivo]);
+      }
+      const csvCell = v => {
+        const s = String(v === null || v === undefined ? '' : v);
+        return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+      };
+      const csv = '\uFEFF' + [headers.map(csvCell).join(','), ...rows.map(r => r.map(csvCell).join(','))].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `TTS_${kind}_${todayISO()}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      toast(`Descargado TTS_${kind}_${todayISO()}.csv`, 'ok');
+    }
+
+    /* ===================== EVENT WIRING ===================== */
+    document.querySelectorAll('#loginCashierPills .pill-choice').forEach(btn => {
+      btn.onclick = () => selectLoginCashier(btn.dataset.owner);
+    });
+    $('togglePinBtn').onclick = () => {
+      const inp = $('loginPin');
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+    };
+    $('toggleApiUrlBtn').onclick = () => {
+      $('apiUrlBlock').classList.toggle('hidden');
+    };
+    $('loginBtn').onclick = () => attemptUnlock(false);
+    $('loginPin').onkeydown = (e) => { if (e.key === 'Enter') attemptUnlock(false); };
+
+    $('headerCashier').onchange = (e) => {
+      state.cajero = e.target.value;
+      localStorage.setItem(STORAGE_KEYS.CASHIER, state.cajero);
+      toast(`Cajero activo: ${state.cajero}`, 'info', 1400);
+    };
+    $('quickSyncBtn').onclick = () => syncAll(false);
+    $('bannerRetryBtn').onclick = () => syncAll(false);
+    $('lockBtn').onclick = () => lockApp(false);
+
+    document.querySelectorAll('.nav-tab').forEach(btn => {
+      btn.onclick = () => switchTab(btn.dataset.tab);
+    });
+
+    $('posSearch').oninput = () => renderProducts();
+    $('posSearch').onkeydown = (e) => {
+      if (e.key === 'Enter') {
+        const q = $('posSearch').value.trim().toUpperCase();
+        const exact = state.inventario.find(p => p.sku.toUpperCase() === q && p.activo !== false);
+        if (exact) {
+          addProductToCart(exact.sku);
+          $('posSearch').value = '';
+          renderProducts();
+        }
+      }
+    };
+
+    $('customSaleBtn').onclick = () => {
+      $('custName').value = '';
+      $('custQty').value = 1;
+      $('custPrice').value = '';
+      $('custCost').value = '';
+      $('customSaleModal').classList.remove('hidden');
+    };
+    $('addCustomConfirmBtn').onclick = () => {
+      const name = $('custName').value.trim() || 'Venta rápida';
+      const qty = Math.max(1, parseInt($('custQty').value, 10) || 1);
+      const price = parseFloat($('custPrice').value);
+      const costRaw = $('custCost').value.trim();
+      const cost = costRaw === '' ? null : parseFloat(costRaw);
+      if (!isFinite(price) || price < 0) { toast('Precio inválido', 'warn'); return; }
+      state.cart.push({
+        sku: 'CUSTOM',
+        producto: name,
+        cantidad: qty,
+        costoUnit: cost,
+        precioLista: round2(price),
+        precioReal: round2(price),
+        propietario: $('custOwner').value,
+        maxStock: 9999
+      });
+      $('customSaleModal').classList.add('hidden');
+      renderCart();
+      toast(`Agregado: ${name}`, 'info');
+    };
+
+    $('clearCartBtn').onclick = () => { state.cart = []; renderCart(); };
+    $('mobileClearCartBtn').onclick = () => { state.cart = []; renderCart(); $('mobileCartModal').classList.add('hidden'); };
+    $('openMobileCartBtn').onclick = () => $('mobileCartModal').classList.remove('hidden');
+    $('desktopCheckoutBtn').onclick = openCheckoutModal;
+    $('mobileCheckoutBtn').onclick = openCheckoutModal;
+
+    $('addPaymentBtn').onclick = () => {
+      const total = cartTotal();
+      const paid = round2(state.checkoutPayments.reduce((s, p) => s + (Number(p.monto) || 0), 0));
+      const rem = Math.max(0, round2(total - paid));
+      const nextMethod = state.checkoutPayments.some(p => p.metodo === 'Transferencia') ? 'Tarjeta' : 'Transferencia';
+      state.checkoutPayments.push({ metodo: nextMethod, monto: rem, receptor: defaultReceptorFor(nextMethod), referencia: '' });
+      renderCheckoutPayments();
+    };
+    $('chkExactBtn').onclick = () => {
+      const total = cartTotal();
+      if (state.checkoutPayments.length === 1) {
+        state.checkoutPayments[0].monto = total;
+      } else {
+        const rest = round2(state.checkoutPayments.slice(0, -1).reduce((s, p) => s + (Number(p.monto) || 0), 0));
+        state.checkoutPayments[state.checkoutPayments.length - 1].monto = Math.max(0, round2(total - rest));
+      }
+      renderCheckoutPayments();
+    };
+    document.querySelectorAll('[data-cashpreset]').forEach(b => {
+      b.onclick = () => {
+        const amt = Number(b.dataset.cashpreset);
+        state.checkoutPayments = [{ metodo: 'Efectivo', monto: amt, receptor: 'Caja Stand', referencia: '' }];
+        renderCheckoutPayments();
+      };
+    });
+    $('confirmSaleBtn').onclick = confirmSale;
+
+    // Historial
+    $('histDate').onchange = renderHistory;
+    $('histSearch').oninput = renderHistory;
+    $('histShowVoided').onchange = renderHistory;
+    $('histTodayBtn').onclick = () => { $('histDate').value = todayISO(); renderHistory(); };
+    $('histAllBtn').onclick = () => { $('histDate').value = ''; renderHistory(); };
+    $('confirmVoidBtn').onclick = confirmVoidSale;
+
+    // Inventario & Movimientos
+    document.querySelectorAll('[data-invsub]').forEach(b => {
+      b.onclick = () => {
+        state.invSubTab = b.dataset.invsub;
+        document.querySelectorAll('[data-invsub]').forEach(x => x.classList.toggle('btn-black', x.dataset.invsub === state.invSubTab));
+        $('invCatalogView').classList.toggle('hidden', state.invSubTab !== 'catalogo');
+        $('invMovView').classList.toggle('hidden', state.invSubTab !== 'movimientos');
+      };
+    });
+    $('invSearch').oninput = renderInventario;
+    $('newProductBtn').onclick = () => openProductModal(null);
+    $('saveProductBtn').onclick = saveProduct;
+    $('saveMovBtn').onclick = saveMovement;
+
+    // Corte
+    $('corteStart').onchange = renderCorte;
+    $('corteEnd').onchange = renderCorte;
+    $('corteTodayBtn').onclick = () => { const t = todayISO(); $('corteStart').value = t; $('corteEnd').value = t; renderCorte(); };
+    $('corteSatBtn').onclick = () => { const s = lastSaturdayISO(); $('corteStart').value = s; $('corteEnd').value = s; renderCorte(); };
+    $('corteMonthBtn').onclick = () => { $('corteStart').value = firstOfMonthISO(); $('corteEnd').value = todayISO(); renderCorte(); };
+    $('corteCashTotal').oninput = (e) => {
+      const val = e.target.value.trim() === '' ? null : parseFloat(e.target.value);
+      state.corteInputs.efectivoContadoTotal = isFinite(val) ? val : null;
+      saveLocalCorteInputs();
+      renderCorte();
+    };
+    $('saveArqueoBtn').onclick = saveArqueoToSheets;
+    $('copyWhatsappBtn').onclick = copyWhatsappSummary;
+
+    // Sync & Config
+    $('syncNowBtn').onclick = () => syncAll(false);
+    $('flushQueueBtn').onclick = () => flushQueue(false);
+    $('saveCfgBtn').onclick = saveConfigParams;
+    $('changeUrlBtn').onclick = () => {
+      const next = prompt('Nueva URL de Apps Script (/exec):', state.apiUrl);
+      if (!next) return;
+      if (!isValidExecUrl(next.trim())) { toast('URL inválida (debe terminar en /exec)', 'error'); return; }
+      state.apiUrl = next.trim();
+      localStorage.setItem(STORAGE_KEYS.API_URL, state.apiUrl);
+      $('loginApiUrl').value = state.apiUrl;
+      renderSyncTab();
+      syncAll(false);
+    };
+    $('logoutBtn').onclick = () => {
+      const qWarn = state.queue.length ? ` Tienes ${state.queue.length} operación(es) offline pendientes (NO se borrarán).` : '';
+      if (confirm('¿Cerrar sesión en este dispositivo?' + qWarn)) {
+        lockApp(true);
+      }
+    };
+    document.querySelectorAll('[data-export]').forEach(b => {
+      b.onclick = () => exportCSV(b.dataset.export);
+    });
+
+    // Cerrar modales
+    document.querySelectorAll('[data-close]').forEach(b => {
+      b.onclick = () => $(b.dataset.close).classList.add('hidden');
+    });
+    document.querySelectorAll('.modal-backdrop').forEach(bd => {
+      bd.onclick = (e) => { if (e.target === bd) bd.classList.add('hidden'); };
+    });
+
+    // Atajos de teclado
+    document.addEventListener('keydown', (e) => {
+      if (!$('appShell') || $('appShell').classList.contains('hidden')) return;
+      if (e.key === 'Escape') {
+        document.querySelectorAll('.modal-backdrop').forEach(m => m.classList.add('hidden'));
+      } else if (e.key === 'F2' || (e.key === '/' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA')) {
+        if (state.activeTab === 'ventas') {
+          e.preventDefault();
+          $('posSearch').focus();
+        }
+      } else if (e.key === 'F12' && state.activeTab === 'ventas' && state.cart.length > 0) {
+        e.preventDefault();
+        openCheckoutModal();
+      }
+    });
+
+    // Auto-sincronizar cuando regresa la red en el iPhone
+    window.addEventListener('online', () => {
+      if (state.pin && state.apiUrl) {
+        toast('Señal recuperada — sincronizando...', 'info', 2000);
+        syncAll(true);
+      }
+    });
+    window.addEventListener('offline', () => {
+      state.online = false;
+      updateConnectionUI();
+    });
+
+    initLogin();
+  </script>
+</body>
+</html>
