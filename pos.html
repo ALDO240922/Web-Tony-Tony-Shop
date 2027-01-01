@@ -7,11 +7,19 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="TTS POS" />
   <meta name="theme-color" content="#000000" />
+  <meta name="format-detection" content="telephone=no, date=no, address=no, email=no" />
   <title>Tony Tony Shop · POS Live</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
   <style>
+    button, a {
+  color: inherit;
+}
+a[href^="tel"], a[href^="mailto"] {
+  color: inherit;
+  text-decoration: none;
+}
     :root {
       --bg-outer: #000000;
       --bg-main: #F8E3EC;
