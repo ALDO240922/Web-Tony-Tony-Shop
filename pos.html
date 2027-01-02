@@ -14,12 +14,12 @@
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
   <style>
     button, a {
-  color: inherit;
-}
-a[href^="tel"], a[href^="mailto"] {
-  color: inherit;
-  text-decoration: none;
-}
+      color: inherit;
+    }
+    a[href^="tel"], a[href^="mailto"], a[x-apple-data-detectors] {
+      color: inherit !important;
+      text-decoration: none !important;
+    }
     :root {
       --bg-outer: #000000;
       --bg-main: #F8E3EC;
@@ -141,11 +141,11 @@ a[href^="tel"], a[href^="mailto"] {
     }
     .btn:active:not(:disabled) { transform: translate(2px, 2px); box-shadow: 0 0 0 #000; }
     .btn-black { background: var(--ink); color: var(--white); }
-    .btn-pink { background: var(--alonso); }
-    .btn-blue { background: var(--aldo); }
-    .btn-green { background: var(--ok); }
-    .btn-yellow { background: var(--todos); }
-    .btn-danger { background: var(--danger); }
+    .btn-pink { background: var(--alonso); color: var(--ink); }
+    .btn-blue { background: var(--aldo); color: var(--ink); }
+    .btn-green { background: var(--ok); color: var(--ink); }
+    .btn-yellow { background: var(--todos); color: var(--ink); }
+    .btn-danger { background: var(--danger); color: var(--ink); }
     .btn-sm { padding: 6px 11px; font-size: 12.5px; }
     .btn-icon { width: 38px; height: 38px; padding: 0; font-size: 17px; flex-shrink: 0; }
 
@@ -162,6 +162,7 @@ a[href^="tel"], a[href^="mailto"] {
       letter-spacing: 0.02em;
       white-space: nowrap;
       background: var(--white);
+      color: var(--ink);
     }
     .badge-ok { background: var(--ok); }
     .badge-warn { background: var(--warn); }
@@ -255,6 +256,7 @@ a[href^="tel"], a[href^="mailto"] {
       font-weight: 700;
       font-size: 14px;
       background: #f5f5f5;
+      color: var(--ink);
       text-align: center;
       box-shadow: var(--shadow-sm);
     }
@@ -359,6 +361,7 @@ a[href^="tel"], a[href^="mailto"] {
       font-size: 11px;
       font-weight: 700;
       background: var(--ok);
+      color: var(--ink);
       white-space: nowrap;
     }
     .status-pill.offline { background: var(--warn); }
@@ -454,6 +457,7 @@ a[href^="tel"], a[href^="mailto"] {
       font-size: 12.5px;
       font-weight: 700;
       background: var(--white);
+      color: var(--ink);
       white-space: nowrap;
       flex-shrink: 0;
     }
@@ -484,6 +488,7 @@ a[href^="tel"], a[href^="mailto"] {
       flex-direction: column;
       gap: 8px;
       background: var(--white);
+      color: var(--ink);
       cursor: pointer;
       text-align: left;
       transition: transform 0.08s ease;
@@ -544,6 +549,7 @@ a[href^="tel"], a[href^="mailto"] {
       border-radius: 50%;
       border: 2px solid #000;
       background: var(--white);
+      color: var(--ink);
       font-weight: 700;
       display: inline-flex; align-items: center; justify-content: center;
       padding: 0;
@@ -557,6 +563,7 @@ a[href^="tel"], a[href^="mailto"] {
       font-weight: 700;
       text-align: right;
       background: #fff;
+      color: var(--ink);
     }
 
     .cart-total-box {
@@ -568,6 +575,115 @@ a[href^="tel"], a[href^="mailto"] {
     }
     .total-line { display: flex; justify-content: space-between; align-items: baseline; font-weight: 700; }
     .total-amount { font-size: 26px; }
+
+    /* Checkout Discount Module */
+    .chk-total-card {
+      background: #FFF2B3;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .chk-total-break {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      border-bottom: 1.5px dashed rgba(0,0,0,0.35);
+      padding-bottom: 4px;
+      flex-wrap: wrap;
+    }
+    .chk-total-main {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .disc-box {
+      border: var(--border-sm);
+      border-radius: var(--radius-sm);
+      box-shadow: var(--shadow-sm);
+      background: #FFF5FA;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }
+    .disc-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .disc-body {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-top: 6px;
+      border-top: 1.5px dashed rgba(0,0,0,0.3);
+      min-width: 0;
+    }
+    .disc-row {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+      min-width: 0;
+    }
+    .disc-row .input {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+    .disc-seg {
+      display: inline-flex;
+      border: var(--border-sm);
+      border-radius: 14px;
+      overflow: hidden;
+      flex-shrink: 0;
+      background: var(--white);
+      box-shadow: var(--shadow-sm);
+    }
+    .disc-seg button {
+      border: none;
+      background: var(--white);
+      color: var(--ink);
+      font-weight: 700;
+      padding: 0 14px;
+      min-width: 44px;
+    }
+    .disc-seg button + button {
+      border-left: 2px solid #000;
+    }
+    .disc-seg button.active {
+      background: var(--aldo);
+      color: var(--ink);
+    }
+    .disc-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .disc-hint {
+      margin: 0;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.35;
+      color: var(--muted);
+      word-break: break-word;
+    }
+    .disc-warn {
+      margin: 0;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.35;
+      background: #FFD6DD;
+      border: 2px solid #000;
+      border-radius: 10px;
+      padding: 7px 9px;
+      color: var(--ink);
+    }
 
     /* Mobile Sticky Cart Bar */
     .mobile-cart-spacer { height: 74px; }
@@ -762,6 +878,7 @@ a[href^="tel"], a[href^="mailto"] {
       font-weight: 700;
       font-size: 13.5px;
       background: var(--ok);
+      color: var(--ink);
       text-align: center;
     }
     .toast.warn { background: var(--warn); }
@@ -1148,9 +1265,53 @@ a[href^="tel"], a[href^="mailto"] {
         <button type="button" class="btn btn-icon" data-close="checkoutModal">✕</button>
       </div>
 
-      <div class="card-sm" style="background:#FFF2B3;display:flex;justify-content:space-between;align-items:center;">
-        <span style="font-weight:700;">Total a cobrar</span>
-        <span style="font-size:26px;font-weight:700;" id="chkTotal">$0.00</span>
+      <div class="card-sm chk-total-card">
+        <div id="chkDiscBreak" class="chk-total-break hidden">
+          <span>Subtotal: <span id="chkSubtotalVal">$0.00</span></span>
+          <span>Descuento: <strong id="chkDiscVal">-$0.00</strong></span>
+        </div>
+        <div class="chk-total-main">
+          <span style="font-weight:700;">Total a cobrar</span>
+          <span style="font-size:26px;font-weight:700;" id="chkTotal">$0.00</span>
+        </div>
+      </div>
+
+      <!-- Módulo de descuento -->
+      <div id="chkDiscBox" class="disc-box">
+        <div class="disc-head">
+          <button type="button" id="btnToggleDisc" class="btn btn-sm">+ Aplicar descuento</button>
+          <span id="chkDiscBadge" class="badge badge-dark hidden"></span>
+          <button type="button" id="btnClearDisc" class="link-btn hidden" style="margin-left:auto;color:#b42318;">Quitar</button>
+        </div>
+
+        <div id="chkDiscBody" class="disc-body hidden">
+          <div class="field">
+            <label for="chkDiscTarget">Aplicar a</label>
+            <select id="chkDiscTarget" class="select"></select>
+          </div>
+
+          <div class="field">
+            <label for="chkDiscValue">Descuento</label>
+            <div class="disc-row">
+              <div class="disc-seg" role="group" aria-label="Tipo de descuento">
+                <button type="button" id="btnDiscAmt" class="active">$</button>
+                <button type="button" id="btnDiscPct">%</button>
+              </div>
+              <input id="chkDiscValue" class="input" type="number" inputmode="decimal" min="0" step="0.01" placeholder="Ej. 50" />
+            </div>
+          </div>
+
+          <div class="disc-chips">
+            <button type="button" class="btn btn-sm" data-disc-quick="pct:5">5%</button>
+            <button type="button" class="btn btn-sm" data-disc-quick="pct:10">10%</button>
+            <button type="button" class="btn btn-sm" data-disc-quick="pct:15">15%</button>
+            <button type="button" class="btn btn-sm" data-disc-quick="amt:20">-$20</button>
+            <button type="button" class="btn btn-sm" data-disc-quick="amt:50">-$50</button>
+          </div>
+
+          <p id="chkDiscHint" class="disc-hint"></p>
+          <p id="chkDiscWarn" class="disc-warn hidden"></p>
+        </div>
       </div>
 
       <div id="chkPaymentsList" style="display:flex;flex-direction:column;gap:8px;"></div>
@@ -1360,6 +1521,13 @@ a[href^="tel"], a[href^="mailto"] {
       cart: [],
       checkoutKey: '',
       checkoutPayments: [],
+      discount: {
+        open: false,
+        target: 'all',
+        type: 'amt',
+        value: ''
+      },
+      lastCheckoutNetTotal: 0,
       activeTab: 'ventas',
       invSubTab: 'catalogo',
       posCatFilter: 'Todos',
@@ -2197,10 +2365,264 @@ a[href^="tel"], a[href^="mailto"] {
       });
     }
 
+    /* ===================== DESCUENTOS EN CHECKOUT ===================== */
+    function resetDiscountState() {
+      state.discount = {
+        open: false,
+        target: 'all',
+        type: 'amt',
+        value: ''
+      };
+    }
+
+    function computeDiscountBreakdown(cart = state.cart, ds = state.discount) {
+      const subCents = cart.map(it =>
+        Math.round(Number(it.cantidad) * Number(it.precioReal) * 100)
+      );
+      const subtotalCents = subCents.reduce((a, b) => a + b, 0);
+
+      let eligible = cart.map((_, i) => i);
+      if (ds.target !== 'all') {
+        const idx = Number(ds.target);
+        if (Number.isInteger(idx) && idx >= 0 && idx < cart.length) {
+          eligible = [idx];
+        }
+      }
+      const eligSubCents = eligible.reduce((s, i) => s + subCents[i], 0);
+      const parsedVal = parseFloat(ds.value);
+      const rawVal = isFinite(parsedVal) && parsedVal > 0 ? parsedVal : 0;
+
+      let discCents = 0;
+      let clamped = false;
+      if (rawVal > 0 && eligSubCents > 0) {
+        if (ds.type === 'pct') {
+          const pct = Math.min(100, rawVal);
+          if (rawVal > 100) clamped = true;
+          discCents = Math.round(eligSubCents * (pct / 100));
+        } else {
+          const wantedCents = Math.round(rawVal * 100);
+          if (wantedCents > eligSubCents) {
+            clamped = true;
+            discCents = eligSubCents;
+          } else {
+            discCents = wantedCents;
+          }
+        }
+      }
+
+      // Reparto proporcional exacto por residuo mayor (método de Hamilton)
+      const lineDiscCents = Array(cart.length).fill(0);
+      if (eligSubCents > 0 && discCents > 0) {
+        let floorSum = 0;
+        const rems = eligible.map(i => {
+          const raw = (discCents * subCents[i]) / eligSubCents;
+          const fl = Math.floor(raw);
+          lineDiscCents[i] = fl;
+          floorSum += fl;
+          return { frac: raw - fl, sub: subCents[i], i };
+        });
+        const left = discCents - floorSum;
+        rems.sort((a, b) => (b.frac - a.frac) || (b.sub - a.sub) || (a.i - b.i));
+        for (let k = 0; k < left; k++) {
+          lineDiscCents[rems[k].i] += 1;
+        }
+      }
+
+      const payloadItems = [];
+      const belowCostItems = [];
+      const previewLines = [];
+
+      cart.forEach((it, i) => {
+        const newSubCents = subCents[i] - lineDiscCents[i];
+        const qty = Number(it.cantidad);
+        const hasOrigLista = it.precioLista !== null && it.precioLista !== undefined && it.precioLista !== '';
+        const origLista = hasOrigLista
+          ? it.precioLista
+          : (lineDiscCents[i] > 0 ? it.precioReal : '');
+        const costNum = (it.costoUnit !== '' && it.costoUnit !== null && it.costoUnit !== undefined)
+          ? Number(it.costoUnit)
+          : NaN;
+        let minUnitReal = null;
+        const splitDesc = [];
+
+        const pushLine = (q, unitCents) => {
+          const pReal = unitCents / 100;
+          if (minUnitReal === null || pReal < minUnitReal) minUnitReal = pReal;
+          splitDesc.push(`${q}×${money(pReal)}`);
+          payloadItems.push({
+            sku: it.sku,
+            producto: it.producto,
+            cantidad: q,
+            costoUnit: it.costoUnit === null || it.costoUnit === undefined ? '' : it.costoUnit,
+            precioLista: origLista,
+            precioReal: pReal,
+            propietario: it.propietario
+          });
+        };
+
+        if (qty === 1 || newSubCents % qty === 0) {
+          pushLine(qty, Math.round(newSubCents / qty));
+        } else {
+          const base = Math.floor(newSubCents / qty);
+          const rem = newSubCents % qty;
+          pushLine(qty - rem, base);
+          pushLine(rem, base + 1);
+        }
+
+        if (lineDiscCents[i] > 0) {
+          if (isFinite(costNum) && costNum > 0 && minUnitReal !== null && minUnitReal < costNum) {
+            belowCostItems.push(`${it.producto} (${money(minUnitReal)} < costo ${money(costNum)})`);
+          }
+          previewLines.push(
+            `${it.producto}: -${money(lineDiscCents[i] / 100)} (${splitDesc.join(' + ')})`
+          );
+        }
+      });
+
+      const targetIdx = Number(ds.target);
+      const isSingle = ds.target !== 'all' && Number.isInteger(targetIdx) && cart[targetIdx];
+      const targetLabel = isSingle ? cart[targetIdx].producto : 'todo el ticket';
+      const discAmt = discCents / 100;
+      const autoNote = discCents > 0
+        ? (ds.type === 'pct'
+            ? `[Desc. ${round2(Math.min(100, rawVal))}% (-${money(discAmt)}) en ${targetLabel}]`
+            : `[Desc. -${money(discAmt)} en ${targetLabel}]`)
+        : '';
+
+      return {
+        subtotal: subtotalCents / 100,
+        discount: discAmt,
+        netTotal: (subtotalCents - discCents) / 100,
+        eligSubtotal: eligSubCents / 100,
+        clamped,
+        payloadItems,
+        belowCostItems,
+        previewLines,
+        autoNote,
+        isSingle,
+        targetLabel
+      };
+    }
+
+    function checkoutNetTotal() {
+      return computeDiscountBreakdown(state.cart, state.discount).netTotal;
+    }
+
+    function populateDiscountTargets() {
+      const sel = $('chkDiscTarget');
+      const opts = [
+        `<option value="all">Todo el ticket (reparto proporcional)</option>`,
+        ...state.cart.map((it, i) =>
+          `<option value="${i}">${esc(it.producto)} (${it.cantidad} × ${money(it.precioReal)} = ${money(it.cantidad * it.precioReal)})</option>`
+        )
+      ];
+      sel.innerHTML = opts.join('');
+      if (state.discount.target !== 'all' && !state.cart[Number(state.discount.target)]) {
+        state.discount.target = 'all';
+      }
+      sel.value = String(state.discount.target);
+    }
+
+    function syncDiscountControlsUI() {
+      $('chkDiscBody').classList.toggle('hidden', !state.discount.open);
+      $('btnDiscAmt').classList.toggle('active', state.discount.type === 'amt');
+      $('btnDiscPct').classList.toggle('active', state.discount.type === 'pct');
+      const inp = $('chkDiscValue');
+      if (state.discount.type === 'pct') {
+        inp.placeholder = 'Ej. 10';
+        inp.step = '0.1';
+        inp.max = '100';
+      } else {
+        inp.placeholder = 'Ej. 50';
+        inp.step = '0.01';
+        inp.removeAttribute('max');
+      }
+      if (document.activeElement !== inp) {
+        inp.value = state.discount.value === '' ? '' : String(state.discount.value);
+      }
+      $('chkDiscTarget').value = String(state.discount.target);
+    }
+
+    function renderDiscountFeedback(bd) {
+      const hasDisc = bd.discount > 0;
+      $('chkDiscBreak').classList.toggle('hidden', !hasDisc);
+      $('chkSubtotalVal').textContent = money(bd.subtotal);
+      $('chkDiscVal').textContent = '-' + money(bd.discount);
+      $('chkTotal').textContent = money(bd.netTotal);
+
+      $('chkDiscBadge').classList.toggle('hidden', !hasDisc);
+      $('chkDiscBadge').textContent = hasDisc
+        ? (state.discount.type === 'pct'
+            ? `-${round2(Math.min(100, parseFloat(state.discount.value) || 0))}% (${money(bd.discount)})`
+            : `-${money(bd.discount)}`)
+        : '';
+      $('btnClearDisc').classList.toggle('hidden', !hasDisc);
+      $('btnToggleDisc').textContent = state.discount.open
+        ? '− Ocultar descuento'
+        : (hasDisc ? 'Editar descuento' : '+ Aplicar descuento');
+
+      const hints = [];
+      if (bd.clamped) {
+        hints.push(
+          state.discount.type === 'pct'
+            ? 'Tope aplicado: máximo 100%.'
+            : `Tope aplicado: máximo ${money(bd.eligSubtotal)} en la selección.`
+        );
+      }
+      if (hasDisc) {
+        if (bd.isSingle) {
+          hints.push(`Solo baja ${bd.targetLabel}. Los demás artículos conservan su precio.`);
+        }
+        if (bd.previewLines.length) {
+          hints.push('Reparto: ' + bd.previewLines.join(' · '));
+        }
+      } else {
+        hints.push('El precio de lista en Ventas se conserva intacto y el descuento queda registrado en Notas.');
+      }
+      $('chkDiscHint').textContent = hints.join(' ');
+
+      const warns = [];
+      if (bd.belowCostItems.length) {
+        warns.push('Bajo costo: ' + bd.belowCostItems.join(', '));
+      }
+      if (hasDisc && bd.netTotal === 0) {
+        warns.push('Ticket en $0.00: si es un regalo completo, te conviene registrarlo en Inventario → Movimientos (tipo Regalo) en caso de que tu hoja exija un pago > $0.');
+      }
+      if (warns.length) {
+        $('chkDiscWarn').classList.remove('hidden');
+        $('chkDiscWarn').textContent = warns.join(' · ');
+      } else {
+        $('chkDiscWarn').classList.add('hidden');
+        $('chkDiscWarn').textContent = '';
+      }
+    }
+
+    function handleDiscountChanged() {
+      const prevTotal = state.lastCheckoutNetTotal;
+      const bd = computeDiscountBreakdown(state.cart, state.discount);
+      const newTotal = bd.netTotal;
+
+      // Si hay 1 solo método de pago y seguía igual al total anterior, ajustarlo en vivo
+      if (state.checkoutPayments.length === 1) {
+        const curAmt = round2(Number(state.checkoutPayments[0].monto) || 0);
+        if (Math.abs(curAmt - prevTotal) < 0.01) {
+          state.checkoutPayments[0].monto = newTotal;
+          const inp0 = $('chkPaymentsList').querySelector('[data-pmnt="0"]');
+          if (inp0) inp0.value = newTotal;
+        }
+      }
+
+      state.lastCheckoutNetTotal = newTotal;
+      updateCheckoutMath();
+    }
+
     function openCheckoutModal() {
       if (!state.cart.length) return;
       $('mobileCartModal').classList.add('hidden');
+      resetDiscountState();
+      populateDiscountTargets();
       const total = cartTotal();
+      state.lastCheckoutNetTotal = total;
       state.checkoutKey = genUUID();
       state.checkoutPayments = [{
         metodo: 'Efectivo',
@@ -2209,6 +2631,7 @@ a[href^="tel"], a[href^="mailto"] {
         referencia: ''
       }];
       $('chkNotes').value = $('cartNote').value || $('mobileCartNote').value || '';
+      syncDiscountControlsUI();
       renderCheckoutPayments();
       $('checkoutModal').classList.remove('hidden');
     }
@@ -2218,8 +2641,6 @@ a[href^="tel"], a[href^="mailto"] {
     }
 
     function renderCheckoutPayments() {
-      const total = cartTotal();
-      $('chkTotal').textContent = money(total);
       const metodos = state.config.metodosPago || ['Efectivo', 'Tarjeta', 'Transferencia'];
       const receptores = state.config.receptores || ['Caja Stand', 'Aldo', 'Alonso', 'Luis'];
 
@@ -2277,7 +2698,12 @@ a[href^="tel"], a[href^="mailto"] {
     }
 
     function updateCheckoutMath() {
-      const total = cartTotal();
+      const bd = computeDiscountBreakdown(state.cart, state.discount);
+      renderDiscountFeedback(bd);
+
+      const total = bd.netTotal;
+      state.lastCheckoutNetTotal = total;
+
       const paid = round2(state.checkoutPayments.reduce((s, p) => s + (Number(p.monto) || 0), 0));
       const diff = round2(paid - total);
       $('chkPaidSum').textContent = money(paid);
@@ -2303,7 +2729,8 @@ a[href^="tel"], a[href^="mailto"] {
     }
 
     async function confirmSale() {
-      const total = cartTotal();
+      const bd = computeDiscountBreakdown(state.cart, state.discount);
+      const total = bd.netTotal;
       const paidRaw = round2(state.checkoutPayments.reduce((s, p) => s + (Number(p.monto) || 0), 0));
       if (paidRaw + 0.02 < total) {
         toast(`Faltan ${money(total - paidRaw)} por cubrir`, 'warn');
@@ -2329,21 +2756,18 @@ a[href^="tel"], a[href^="mailto"] {
         if (normalizedPayments[cashIdx].monto <= 0) normalizedPayments.splice(cashIdx, 1);
       }
 
+      const userNotes = $('chkNotes').value.trim();
+      const finalNotes = bd.autoNote
+        ? (userNotes ? `${userNotes} ${bd.autoNote}` : bd.autoNote)
+        : userNotes;
+
       const payload = {
         idempotencyKey: state.checkoutKey,
         fecha: todayISO(),
         hora: nowTimeHHMM(),
         cajero: state.cajero,
-        notas: $('chkNotes').value.trim(),
-        items: state.cart.map(it => ({
-          sku: it.sku,
-          producto: it.producto,
-          cantidad: it.cantidad,
-          costoUnit: it.costoUnit === null || it.costoUnit === undefined ? '' : it.costoUnit,
-          precioLista: it.precioLista === null || it.precioLista === undefined ? '' : it.precioLista,
-          precioReal: it.precioReal,
-          propietario: it.propietario
-        })),
+        notas: finalNotes,
+        items: bd.payloadItems,
         payments: normalizedPayments
       };
 
@@ -2398,6 +2822,7 @@ a[href^="tel"], a[href^="mailto"] {
 
     function finishSaleReset() {
       state.cart = [];
+      resetDiscountState();
       $('cartNote').value = '';
       $('mobileCartNote').value = '';
       $('checkoutModal').classList.add('hidden');
@@ -2423,6 +2848,7 @@ a[href^="tel"], a[href^="mailto"] {
             pendingSync: Boolean(v.pendingSync),
             items: [],
             payments: [],
+            notasList: [],
             total: 0
           };
         }
@@ -2430,6 +2856,10 @@ a[href^="tel"], a[href^="mailto"] {
         byFolio[v.folio].total = round2(byFolio[v.folio].total + (Number(v.subtotal) || (v.cantidad * v.precioReal)));
         if (v.estado === 'Activa') byFolio[v.folio].estado = 'Activa';
         if (v.pendingSync) byFolio[v.folio].pendingSync = true;
+        const noteTrim = String(v.notas || '').trim();
+        if (noteTrim && !byFolio[v.folio].notasList.includes(noteTrim)) {
+          byFolio[v.folio].notasList.push(noteTrim);
+        }
       });
       state.pagos.forEach(p => {
         if (byFolio[p.folio]) byFolio[p.folio].payments.push(p);
@@ -2443,6 +2873,7 @@ a[href^="tel"], a[href^="mailto"] {
           return (
             t.folio.toLowerCase().includes(q) ||
             (t.cajero || '').toLowerCase().includes(q) ||
+            t.notasList.some(n => n.toLowerCase().includes(q)) ||
             t.items.some(i => i.producto.toLowerCase().includes(q) || i.sku.toLowerCase().includes(q)) ||
             t.payments.some(p => (p.receptor || '').toLowerCase().includes(q) || (p.metodo || '').toLowerCase().includes(q))
           );
@@ -2493,6 +2924,7 @@ a[href^="tel"], a[href^="mailto"] {
                     </tbody>
                   </table>
                 </div>
+                ${t.notasList.length ? `<div style="font-size:12px;font-weight:600;background:#FFF2B3;border:1.5px solid #000;border-radius:10px;padding:6px 8px;word-break:break-word;">Nota: ${esc(t.notasList.join(' | '))}</div>` : ''}
                 <div style="display:flex;gap:6px;flex-wrap:wrap;font-size:12px;">
                   ${t.payments.map(p => `<span class="badge">${esc(p.metodo)}: ${money(p.monto)} → ${esc(p.receptor)}${p.referencia ? ' (' + esc(p.referencia) + ')' : ''}</span>`).join('')}
                 </div>
@@ -3372,8 +3804,51 @@ a[href^="tel"], a[href^="mailto"] {
     $('desktopCheckoutBtn').onclick = openCheckoutModal;
     $('mobileCheckoutBtn').onclick = openCheckoutModal;
 
+    // Eventos del módulo de descuento
+    $('btnToggleDisc').onclick = () => {
+      state.discount.open = !state.discount.open;
+      syncDiscountControlsUI();
+      updateCheckoutMath();
+    };
+    $('btnClearDisc').onclick = () => {
+      state.discount.target = 'all';
+      state.discount.value = '';
+      $('chkDiscValue').value = '';
+      $('chkDiscTarget').value = 'all';
+      handleDiscountChanged();
+    };
+    $('chkDiscTarget').onchange = (e) => {
+      state.discount.target = e.target.value;
+      handleDiscountChanged();
+    };
+    $('btnDiscAmt').onclick = () => {
+      state.discount.type = 'amt';
+      syncDiscountControlsUI();
+      handleDiscountChanged();
+    };
+    $('btnDiscPct').onclick = () => {
+      state.discount.type = 'pct';
+      syncDiscountControlsUI();
+      handleDiscountChanged();
+    };
+    $('chkDiscValue').oninput = (e) => {
+      state.discount.value = e.target.value;
+      handleDiscountChanged();
+    };
+    document.querySelectorAll('[data-disc-quick]').forEach(btn => {
+      btn.onclick = () => {
+        const [kind, val] = btn.dataset.discQuick.split(':');
+        state.discount.open = true;
+        state.discount.type = kind;
+        state.discount.value = val;
+        $('chkDiscValue').value = val;
+        syncDiscountControlsUI();
+        handleDiscountChanged();
+      };
+    });
+
     $('addPaymentBtn').onclick = () => {
-      const total = cartTotal();
+      const total = checkoutNetTotal();
       const paid = round2(state.checkoutPayments.reduce((s, p) => s + (Number(p.monto) || 0), 0));
       const rem = Math.max(0, round2(total - paid));
       const nextMethod = state.checkoutPayments.some(p => p.metodo === 'Transferencia') ? 'Tarjeta' : 'Transferencia';
@@ -3381,7 +3856,7 @@ a[href^="tel"], a[href^="mailto"] {
       renderCheckoutPayments();
     };
     $('chkExactBtn').onclick = () => {
-      const total = cartTotal();
+      const total = checkoutNetTotal();
       if (state.checkoutPayments.length === 1) {
         state.checkoutPayments[0].monto = total;
       } else {
